@@ -65,6 +65,44 @@ public class WindowsSandboxTests : IDisposable
         Assert.False(Directory.Exists(staging));
     }
 
+    [Fact]
+    public async Task LaunchAsync_waits_for_the_first_window()
+    {
+        var agent = new FakeAgent().Returns([], [], [FakeAgent.El("Notes")]);
+        await using var sbx = await WindowsSandbox.StartAsync(Options(), new FakeBackend(), (_, _) => agent, default);
+
+        var app = await sbx.LaunchAsync("notes.exe");
+
+        Assert.Equal(42, app.ProcessId);
+        Assert.Equal(3, agent.Selectors.Count);
+        var step = Assert.Single(agent.Selectors[^1].Steps);
+        Assert.Equal((Protocol.SelectorKind.TopWindow, 0), (step.Kind, step.Nth)); // first window, not strict
+    }
+
+    [Fact]
+    public async Task LaunchAsync_fails_when_no_window_appears()
+    {
+        var o = Options();
+        o.LaunchTimeout = TimeSpan.FromMilliseconds(300);
+        await using var sbx = await WindowsSandbox.StartAsync(o, new FakeBackend(), (_, _) => new FakeAgent(), default);
+
+        var e = await Assert.ThrowsAsync<XltlTimeoutException>(() => sbx.LaunchAsync("tool.exe"));
+
+        Assert.Contains("tool.exe (process 42) showed no window", e.Message);
+        Assert.Contains("waitForWindow: false", e.Message);
+    }
+
+    [Fact]
+    public async Task LaunchAsync_can_skip_the_window_wait()
+    {
+        var agent = new FakeAgent();
+        await using var sbx = await WindowsSandbox.StartAsync(Options(), new FakeBackend(), (_, _) => agent, default);
+
+        await sbx.LaunchAsync("cmd.exe", "/c exit", waitForWindow: false);
+
+        Assert.Empty(agent.Selectors);
+    }
+
     public void Dispose()
     {
         Directory.Delete(_agentDir, true);

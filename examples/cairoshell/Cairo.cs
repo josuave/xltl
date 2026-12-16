@@ -33,6 +33,7 @@ public sealed class Cairo(App app)
         {
             // Cairo takes a few seconds to build its menu bar and taskbar on a cold sandbox.
             DefaultTimeout = TimeSpan.FromSeconds(15),
+            LaunchTimeout = TimeSpan.FromSeconds(60),
             // WinSparkle asks about automatic updates on the second launch. Answer it up front.
             Setup = sandbox => sandbox.RunAsync("reg.exe",
                 @"add ""HKCU\Software\Cairo Development Team\Cairo Desktop Environment\WinSparkle"" /v CheckForUpdates /t REG_SZ /d 0 /f"),

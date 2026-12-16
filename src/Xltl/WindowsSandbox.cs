@@ -122,22 +122,52 @@ public sealed class WindowsSandbox : IAsyncDisposable
         }
     }
 
-    /// <summary>Starts a process in the sandbox without waiting for it, and returns an <see cref="App"/> to drive its UI.</summary>
+    /// <summary>
+    /// Starts a process in the sandbox, waits until it shows a window, and returns an <see cref="App"/> to drive its UI.
+    /// </summary>
     /// <param name="fileName">Executable path inside the sandbox, or a name on the guest's PATH.</param>
     /// <param name="arguments">Command-line arguments.</param>
     /// <param name="workingDirectory">Working directory inside the sandbox. Empty for the default.</param>
+    /// <param name="waitForWindow">
+    /// Wait up to <see cref="SandboxOptions.LaunchTimeout"/> for the process's first visible top-level window. Default true.
+    /// Pass false for processes that show no window of their own: console programs (their window belongs to the console host),
+    /// background processes, and launchers that start another process and exit.
+    /// </param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <exception cref="AgentException">The process could not be started.</exception>
-    public async Task<App> LaunchAsync(string fileName, string arguments = "", string workingDirectory = "", CancellationToken cancellationToken = default)
+    /// <exception cref="XltlTimeoutException">The process showed no window in time.</exception>
+    public async Task<App> LaunchAsync(string fileName, string arguments = "", string workingDirectory = "", bool waitForWindow = true,
+        CancellationToken cancellationToken = default)
     {
         var title = arguments.Length > 0 ? $"Launch {fileName} {arguments}" : $"Launch {fileName}";
-        var reply = Tracing.IsRecording
+        return Tracing.IsRecording
             ? await Tracing.RecordAsync("launch", title, null, before: false, _ => Launch(), cancellationToken)
             : await Launch();
-        return new App(Agent, reply.ProcessId, Options.DefaultTimeout, Tracing);
 
-        Task<LaunchReply> Launch() =>
-            Agent.LaunchAsync(new LaunchRequest { FileName = fileName, Arguments = arguments, WorkingDirectory = workingDirectory }, cancellationToken);
+        async Task<App> Launch()
+        {
+            var reply = await Agent.LaunchAsync(
+                new LaunchRequest { FileName = fileName, Arguments = arguments, WorkingDirectory = workingDirectory }, cancellationToken);
+            var app = new App(Agent, reply.ProcessId, Options.DefaultTimeout, Tracing);
+            if (waitForWindow) await WaitForFirstWindowAsync(app, fileName, cancellationToken);
+            return app;
+        }
+    }
+
+    private async Task WaitForFirstWindowAsync(App app, string fileName, CancellationToken cancellationToken)
+    {
+        try
+        {
+            // First, not MainWindow: apps that open a splash screen or several windows at once must not trip strict mode.
+            await app.Window().First.ResolveAsync(Actionability.Visible, new LocatorOptions { Timeout = Options.LaunchTimeout }, cancellationToken);
+        }
+        catch (XltlTimeoutException e)
+        {
+            throw new XltlTimeoutException(
+                $"{fileName} (process {app.ProcessId}) showed no window within {Options.LaunchTimeout.TotalSeconds:0.#} s. " +
+                "Raise SandboxOptions.LaunchTimeout for a slow-starting app, or pass waitForWindow: false for a process " +
+                "without a window of its own (console programs, launchers that exit).", e);
+        }
     }
 
     /// <summary>Runs a command in the sandbox to completion and returns its exit code and output. Good for setup (installers, <c>reg.exe</c>).</summary>
@@ -163,7 +193,7 @@ public sealed class WindowsSandbox : IAsyncDisposable
     /// <summary>A PNG of the whole guest screen.</summary>
     public Task<byte[]> ScreenshotAsync(CancellationToken cancellationToken = default) => Agent.ScreenshotAsync(null, cancellationToken);
 
-    /// <summary>Kills every process started with <see cref="LaunchAsync(string, string, string, CancellationToken)"/> since the last reset. Cheap per-test isolation.</summary>
+    /// <summary>Kills every process started with <see cref="LaunchAsync(string, string, string, bool, CancellationToken)"/> since the last reset. Cheap per-test isolation.</summary>
     public async Task ResetAsync(CancellationToken cancellationToken = default) => await Agent.ResetAsync(cancellationToken);
 
     /// <summary>Stops the sandbox and deletes its staging folder. The artifacts folder is kept.</summary>

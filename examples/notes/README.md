@@ -20,4 +20,4 @@ Without `XLTL_E2E=1` the tests skip, so `dotnet test` on the whole repo never bo
 What to look at:
 
 - [NotesFixture.cs](NotesApp.Tests/NotesFixture.cs): one sandbox per test assembly. The app is mapped in read-only and copied to the sandbox's disk in `Setup`, because a self-contained app loads slowly from a mapped folder.
-- [NotesTests.cs](NotesApp.Tests/NotesTests.cs): waiting for the main window after launch, locators by role, name and AutomationId (`x:Name`), actions, retrying `Expect` assertions, and reading a file the app wrote inside the sandbox.
+- [NotesTests.cs](NotesApp.Tests/NotesTests.cs): launching the app (which waits for its window), locators by role, name and AutomationId (`x:Name`), actions, retrying `Expect` assertions, and reading a file the app wrote inside the sandbox.

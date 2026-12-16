@@ -26,7 +26,7 @@ public sealed class AgentException : XltlException
 /// <summary>A locator action or wait did not succeed within its timeout.</summary>
 public sealed class XltlTimeoutException : XltlException
 {
-    internal XltlTimeoutException(string message) : base(message) { }
+    internal XltlTimeoutException(string message, Exception? innerException = null) : base(message, innerException) { }
 }
 
 /// <summary>An <c>Expect(...)</c> assertion did not hold within its timeout.</summary>
