@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(XltlTfm)</TargetFramework>
+    <RootNamespace>Xltl</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Ship XML docs for what is documented; don't fail the build on the rest yet. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PackageId>Xltl</PackageId>
+    <Description>Playwright-style UI testing for Windows apps running inside Windows Sandbox.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Xltl.Protocol\Xltl.Protocol.csproj" />
+  </ItemGroup>
+  <!--
+    The package carries the published agent (self-contained win-x64) under tools/xltl-agent/.
+    buildTransitive/Xltl.targets copies it next to any project that references Xltl or Xltl.Xunit,
+    so SandboxOptions.AgentPath defaults to ./xltl-agent just like in this repo.
+  -->
+  <PropertyGroup>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);XltlPackAgent</TargetsForTfmSpecificContentInPackage>
+    <XltlAgentPackDir>$(MSBuildThisFileDirectory)..\..\artifacts\xltl-agent-pack\$(Configuration)\</XltlAgentPackDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="buildTransitive\Xltl.targets" Pack="true" PackagePath="buildTransitive\" />
+  </ItemGroup>
+  <Target Name="XltlPackAgent">
+    <MSBuild Projects="..\Xltl.Agent\Xltl.Agent.csproj" Targets="Restore"
+             Properties="Configuration=$(Configuration);XltlAgentRestore=true" RemoveProperties="TargetFramework;RuntimeIdentifier" />
+    <MSBuild Projects="..\Xltl.Agent\Xltl.Agent.csproj" Targets="Publish"
+             Properties="Configuration=$(Configuration);PublishDir=$(XltlAgentPackDir)" RemoveProperties="TargetFramework;RuntimeIdentifier" />
+    <ItemGroup>
+      <_XltlAgentPackFile Include="$(XltlAgentPackDir)**\*" Exclude="$(XltlAgentPackDir)**\*.pdb;$(XltlAgentPackDir)**\*.xml;$(XltlAgentPackDir)**\web.config;$(XltlAgentPackDir)**\*.staticwebassets.*;$(XltlAgentPackDir)**\aspnetcorev2_inprocess.dll" />
+      <TfmSpecificPackageFile Include="@(_XltlAgentPackFile)" PackagePath="tools\xltl-agent\%(RecursiveDir)%(Filename)%(Extension)" />
+    </ItemGroup>
+    <Error Condition="'@(_XltlAgentPackFile)' == ''" Text="Xltl.Agent publish produced no files in $(XltlAgentPackDir)." />
+  </Target>
+  <ItemGroup>
+    <EmbeddedResource Include="TraceViewer.html" LogicalName="Xltl.TraceViewer.html" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Xltl.Tests" />
+    <InternalsVisibleTo Include="Xltl.Reqnroll.Tests" />
+  </ItemGroup>
+</Project>

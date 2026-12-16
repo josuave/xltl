@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(XltlTfm)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- xltl actions time out on their own; passing TestContext.Current.CancellationToken everywhere is optional. -->
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Xltl\Xltl.csproj" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+</Project>

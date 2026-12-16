@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xltl trace</title>
+<style>
+  :root { --bg:#fff; --fg:#1d1d1f; --muted:#6b6b70; --line:#e3e3e6; --sel:#e8f0fe; --pass:#1a7f37; --fail:#cf222e; --hl:#ff2d55; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1b1b1d; --fg:#e8e8ea; --muted:#9a9aa0; --line:#333338; --sel:#23324d; --pass:#3fb950; --fail:#f85149; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/1.4 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); height:100vh; display:flex; flex-direction:column; }
+  header { padding:10px 14px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:15px; margin:0; }
+  .status { font-weight:600; text-transform:uppercase; font-size:11px; }
+  .passed { color:var(--pass); } .failed { color:var(--fail); }
+  .muted { color:var(--muted); }
+  #error { white-space:pre-wrap; color:var(--fail); font-family:ui-monospace, Consolas, monospace; font-size:12px; width:100%; margin:0; }
+  main { flex:1; display:flex; min-height:0; }
+  #list { width:360px; border-right:1px solid var(--line); overflow:auto; margin:0; padding:0; list-style:none; }
+  #list li { padding:5px 10px; cursor:pointer; display:flex; gap:8px; align-items:center; border-bottom:1px solid var(--line); }
+  #list li.sel { background:var(--sel); }
+  #list li .t { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #list li .d { color:var(--muted); font-variant-numeric:tabular-nums; }
+  .kind { font-size:10px; padding:1px 5px; border-radius:3px; border:1px solid var(--line); color:var(--muted); }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--pass); flex:none; }
+  .dot.err { background:var(--fail); }
+  #detail { flex:1; display:flex; flex-direction:column; min-width:0; }
+  #tabs { display:flex; gap:4px; padding:8px 12px 0; }
+  #tabs button { border:1px solid var(--line); background:none; color:var(--fg); padding:4px 12px; border-radius:4px 4px 0 0; cursor:pointer; }
+  #tabs button.on { background:var(--sel); }
+  #tabs button:disabled { opacity:.4; cursor:default; }
+  #shot { flex:1; overflow:auto; padding:12px; border-top:1px solid var(--line); }
+  #frame { position:relative; display:inline-block; }
+  #frame img { max-width:100%; display:block; border:1px solid var(--line); }
+  #box { position:absolute; border:2px solid var(--hl); background:rgba(255,45,85,.12); pointer-events:none; display:none; }
+  #props { border-top:1px solid var(--line); padding:8px 12px; max-height:35%; overflow:auto; }
+  #props table { border-collapse:collapse; }
+  #props td { padding:2px 12px 2px 0; vertical-align:top; }
+  #props td:first-child { color:var(--muted); white-space:nowrap; }
+  #props code, #props pre { font-family:ui-monospace, Consolas, monospace; font-size:12px; white-space:pre-wrap; margin:0; }
+  #drop { margin:auto; text-align:center; padding:40px; border:2px dashed var(--line); border-radius:8px; }
+  body.drag #drop { border-color:var(--hl); }
+</style>
+</head>
+<body>
+<header id="head" hidden>
+  <h1 id="title"></h1><span id="status" class="status"></span><span id="meta" class="muted"></span>
+  <pre id="error" hidden></pre>
+</header>
+<main id="app" hidden>
+  <ul id="list"></ul>
+  <section id="detail">
+    <div id="tabs"><button data-w="before">Before</button><button data-w="after">After</button></div>
+    <div id="shot"><div id="frame"><img id="img" alt=""><div id="box"></div></div><p id="noshot" class="muted" hidden>No screenshot.</p></div>
+    <div id="props"></div>
+  </section>
+</main>
+<div id="drop">
+  <p><strong>xltl trace viewer</strong></p>
+  <p class="muted">Drop a <code>.trace.zip</code> here, or <label><u>choose a file</u><input id="file" type="file" accept=".zip" hidden></label>.</p>
+  <p id="dropmsg" class="failed"></p>
+</div>
+<script src="trace.js" onerror="void 0"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let trace = null, files = {}, sel = 0, which = 'before';
+
+  const fmt = ms => ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`;
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const src = name => name ? (files[name] ?? name) : null;
+
+  function depth(ev) { let d = 0, p = ev.parent; while (p) { d++; p = trace.events.find(e => e.id === p)?.parent; } return d; }
+
+  function show(t) {
+    trace = t;
+    $('drop').hidden = true; $('head').hidden = false; $('app').hidden = false;
+    $('title').textContent = t.title; document.title = `${t.title} · xltl trace`;
+    $('status').textContent = t.status; $('status').className = `status ${t.status}`;
+    $('meta').textContent = `${new Date(t.startTime).toLocaleString()} · ${fmt(t.durationMs)} · ${t.events.length} events`;
+    $('error').hidden = !t.error; $('error').textContent = t.error ?? '';
+    $('list').innerHTML = t.events.map((e, i) => `
+      <li data-i="${i}" style="padding-left:${10 + depth(e) * 16}px">
+        <span class="dot ${e.error ? 'err' : ''}"></span><span class="kind">${esc(e.kind)}</span>
+        <span class="t" title="${esc(e.title)}">${esc(e.title)}</span><span class="d">${fmt(e.durationMs)}</span>
+      </li>`).join('');
+    const firstFail = t.events.findIndex(e => e.error && e.kind !== 'group');
+    select(firstFail >= 0 ? firstFail : 0);
+  }
+
+  function select(i) {
+    if (!trace.events.length) return;
+    sel = Math.max(0, Math.min(i, trace.events.length - 1));
+    document.querySelectorAll('#list li').forEach(li => li.classList.toggle('sel', +li.dataset.i === sel));
+    document.querySelector(`#list li[data-i="${sel}"]`)?.scrollIntoView({ block: 'nearest' });
+    const e = trace.events[sel];
+    which = e.before ? 'before' : 'after';
+    render();
+  }
+
+  function render() {
+    const e = trace.events[sel];
+    document.querySelectorAll('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.w === which); b.disabled = !e[b.dataset.w]; });
+    const s = src(e[which]);
+    $('frame').hidden = !s; $('noshot').hidden = !!s;
+    if (s) { $('img').onload = drawBox; $('img').src = s; }
+    const rows = [
+      ['Kind', esc(e.kind)], ['Title', esc(e.title)],
+      e.locator && ['Locator', `<code>${esc(e.locator)}</code>`],
+      ['Start', `+${fmt(e.startMs)}`], ['Duration', fmt(e.durationMs)],
+      ['Result', e.error ? `<span class="failed">failed</span>` : `<span class="passed">ok</span>`],
+      e.error && ['Error', `<pre class="failed">${esc(e.error)}</pre>`],
+      e.bounds && ['Bounds', `${e.bounds.x}, ${e.bounds.y}, ${e.bounds.width} × ${e.bounds.height}`],
+      e.warnings && ['Warnings', esc(e.warnings.join('\n'))],
+    ].filter(Boolean);
+    $('props').innerHTML = `<table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>`;
+  }
+
+  function drawBox() {
+    const e = trace.events[sel], img = $('img'), box = $('box');
+    if (!e.bounds || !img.naturalWidth || which !== 'before') { box.style.display = 'none'; return; }
+    const k = img.clientWidth / img.naturalWidth, b = e.bounds;
+    Object.assign(box.style, { display: 'block', left: `${b.x * k + 1}px`, top: `${b.y * k + 1}px`, width: `${b.width * k}px`, height: `${b.height * k}px` });
+  }
+
+  // Minimal zip reader: stored (0) and deflate (8) entries, no zip64. Enough for traces written by xltl.
+  async function unzip(buf) {
+    const v = new DataView(buf), out = {};
+    let eocd = buf.byteLength - 22;
+    while (eocd >= 0 && v.getUint32(eocd, true) !== 0x06054b50) eocd--;
+    if (eocd < 0) throw new Error('Not a zip file.');
+    let p = v.getUint32(eocd + 16, true);
+    const n = v.getUint16(eocd + 10, true);
+    for (let i = 0; i < n; i++) {
+      const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true);
+      const nl = v.getUint16(p + 28, true), el = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true);
+      const local = v.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(new Uint8Array(buf, p + 46, nl));
+      const start = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
+      const raw = new Uint8Array(buf, start, size);
+      out[name] = method === 0 ? new Blob([raw])
+        : await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+      p += 46 + nl + el + cl;
+    }
+    return out;
+  }
+
+  async function open(file) {
+    try {
+      const entries = await unzip(await file.arrayBuffer());
+      if (!entries['trace.json']) throw new Error('trace.json not found in zip.');
+      Object.values(files).forEach(u => URL.revokeObjectURL(u));
+      files = {};
+      for (const [name, blob] of Object.entries(entries))
+        if (name.endsWith('.png')) files[name] = URL.createObjectURL(new Blob([blob], { type: 'image/png' }));
+      show(JSON.parse(await entries['trace.json'].text()));
+    } catch (err) { $('dropmsg').textContent = `Could not open trace: ${err.message}`; }
+  }
+
+  $('list').addEventListener('click', ev => { const li = ev.target.closest('li'); if (li) select(+li.dataset.i); });
+  $('tabs').addEventListener('click', ev => { const w = ev.target.dataset?.w; if (w && !ev.target.disabled) { which = w; render(); } });
+  $('file').addEventListener('change', ev => ev.target.files[0] && open(ev.target.files[0]));
+  addEventListener('resize', drawBox);
+  addEventListener('keydown', ev => {
+    if (!trace) return;
+    if (ev.key === 'ArrowDown') { select(sel + 1); ev.preventDefault(); }
+    if (ev.key === 'ArrowUp') { select(sel - 1); ev.preventDefault(); }
+    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+      const w = ev.key === 'ArrowLeft' ? 'before' : 'after';
+      if (trace.events[sel][w]) { which = w; render(); }
+    }
+  });
+  addEventListener('dragover', ev => { ev.preventDefault(); document.body.classList.add('drag'); });
+  addEventListener('dragleave', () => document.body.classList.remove('drag'));
+  addEventListener('drop', ev => { ev.preventDefault(); document.body.classList.remove('drag'); ev.dataTransfer.files[0] && open(ev.dataTransfer.files[0]); });
+
+  if (window.XLTL_TRACE) show(window.XLTL_TRACE);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(XltlTfm)</TargetFramework>
+    <RootNamespace>Xltl.Reqnroll</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>Xltl.Reqnroll</PackageId>
+    <Description>Reqnroll (Gherkin) hooks for xltl: one Windows Sandbox per test run, a trace group per step, failure screenshot + trace, reset between scenarios.</Description>
+    <PackageTags>$(PackageTags);reqnroll;gherkin;bdd</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Xltl\Xltl.csproj" />
+    <PackageReference Include="Reqnroll" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Xltl.Reqnroll.Tests" />
+  </ItemGroup>
+</Project>

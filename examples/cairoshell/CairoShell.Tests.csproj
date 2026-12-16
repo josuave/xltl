@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(XltlTfm)-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>CairoShell.Tests</RootNamespace>
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+    <!-- build-cairo.ps1 clones Cairo under .cairo; keep its sources out of this project. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);.cairo/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Xltl.Xunit\Xltl.Xunit.csproj" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xltl" />
+    <Using Include="Xltl.Assertions" Static="true" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Where build-cairo.ps1 puts its output. CAIRO_DIR overrides it. -->
+    <AssemblyMetadata Include="CairoDefaultDir" Value="$(MSBuildProjectDirectory)\.cairo\publish" />
+  </ItemGroup>
+  <Import Project="..\..\build\XltlAgent.targets" />
+</Project>

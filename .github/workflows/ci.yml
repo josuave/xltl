@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Runs on GitHub-hosted runners for every PR, forks included. Read-only token; no secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet build xltl.slnx -c Release
+      - run: dotnet test --project tests/Xltl.Tests -c Release --no-build
+      - run: dotnet test --project tests/Xltl.Reqnroll.Tests -c Release --no-build
+      # Hosted runners can't run Windows Sandbox: sandbox tests skip here (no XLTL_E2E). Run them locally, see README.

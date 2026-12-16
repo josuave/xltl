@@ -1,0 +1,27 @@
+<Project>
+  <PropertyGroup>
+    <!-- Override with -p:XltlTfm=net10.0 to build on machines without the .NET 11 SDK. -->
+    <XltlTfm Condition="'$(XltlTfm)' == ''">net11.0</XltlTfm>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Authors>xltl contributors</Authors>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/josuave/xltl</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/josuave/xltl</RepositoryUrl>
+    <!-- Local builds are 0.1.0-dev. Release builds get the version from the git tag (vX.Y.Z), see .github/workflows/packages.yml. -->
+    <Version Condition="'$(Version)' == ''">0.1.0-dev</Version>
+    <!-- Only the libraries under src/ that opt in are packed. -->
+    <IsPackable Condition="'$(IsPackable)' == ''">false</IsPackable>
+    <PackageTags>windows-sandbox;ui-testing;uia;flaui;wpf;winforms;e2e;xunit;playwright</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- GitHub Packages has no symbol server: ship the .pdb inside the .nupkg instead of a .snupkg. -->
+    <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)docs\nuget-readme.md" Pack="true" PackagePath="README.md" Visible="false" />
+  </ItemGroup>
+</Project>

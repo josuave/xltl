@@ -1,0 +1,81 @@
+name: Packages
+
+# Packs Xltl, Xltl.Xunit, Xltl.Reqnroll and Xltl.Protocol (the Xltl package carries the in-sandbox agent).
+# - Pull requests that touch packaging: pack only, to catch breakage.
+# - Tag vX.Y.Z (e.g. v0.1.0, v0.2.0-alpha.1): pack that version and push to GitHub Packages.
+# - Manual run: pack 0.0.0-ci.<run> and push it, for trying a branch.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'build/**'
+      - 'docs/nuget-readme.md'
+      - 'Directory.*.props'
+      - 'global.json'
+      - '.github/workflows/packages.yml'
+  workflow_dispatch:
+
+# Only the publish job (never run for PRs) can write packages.
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Version
+        id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            v="${GITHUB_REF_NAME#v}"
+          else
+            v="0.0.0-ci.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Packing $v"
+
+      - name: Pack
+        shell: bash
+        run: |
+          for p in src/Xltl.Protocol src/Xltl src/Xltl.Xunit src/Xltl.Reqnroll; do
+            dotnet pack "$p" -c Release -o out -p:Version=${{ steps.version.outputs.version }}
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nupkgs
+          path: out/*.nupkg
+
+  publish:
+    needs: pack
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: nupkgs
+          path: out
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Push to GitHub Packages
+        run: |
+          for f in out/*.nupkg; do
+            dotnet nuget push "$f" \
+              --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
+              --api-key "${{ secrets.GITHUB_TOKEN }}" \
+              --skip-duplicate
+          done

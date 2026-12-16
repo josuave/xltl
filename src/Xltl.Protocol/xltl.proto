@@ -1,0 +1,130 @@
+syntax = "proto3";
+
+option csharp_namespace = "Xltl.Protocol";
+
+package xltl.v1;
+
+// Runs inside Windows Sandbox in the logged-on user's session.
+service Agent {
+  rpc Hello (HelloRequest) returns (HelloReply);
+  rpc Run (RunRequest) returns (RunReply);
+  rpc Launch (LaunchRequest) returns (LaunchReply);
+  rpc Reset (ResetRequest) returns (ResetReply);
+  rpc Query (QueryRequest) returns (QueryReply);
+  rpc Act (ActRequest) returns (ActReply);
+  rpc Screenshot (ScreenshotRequest) returns (ScreenshotReply);
+  rpc ReadFile (ReadFileRequest) returns (ReadFileReply);
+  rpc WriteFile (WriteFileRequest) returns (WriteFileReply);
+}
+
+message HelloRequest { string host_version = 1; }
+message HelloReply {
+  string agent_version = 1;
+  string os_version = 2;
+  string user_name = 3;
+  bool interactive_session = 4;
+}
+
+message RunRequest {
+  string file_name = 1;
+  string arguments = 2;
+  string working_directory = 3;
+  int32 timeout_ms = 4;
+}
+message RunReply {
+  int32 exit_code = 1;
+  string stdout = 2;
+  string stderr = 3;
+  bool timed_out = 4;
+}
+
+message LaunchRequest {
+  string file_name = 1;
+  string arguments = 2;
+  string working_directory = 3;
+}
+message LaunchReply { int32 process_id = 1; }
+
+// Kills every process started through Launch since the last reset.
+message ResetRequest {}
+message ResetReply { int32 killed = 1; }
+
+enum SelectorKind {
+  SELECTOR_KIND_UNSPECIFIED = 0;
+  SELECTOR_KIND_AUTOMATION_ID = 1;
+  SELECTOR_KIND_NAME = 2;
+  SELECTOR_KIND_CONTROL_TYPE = 3;
+  SELECTOR_KIND_CLASS_NAME = 4;
+  SELECTOR_KIND_ROLE = 5;       // value = control type, name = optional accessible name
+  SELECTOR_KIND_TOP_WINDOW = 6; // top-level window of the scoped process; name and value (AutomationId) optional
+}
+
+message SelectorStep {
+  SelectorKind kind = 1;
+  string value = 2;
+  string name = 3;
+  bool exact = 4;
+  int32 nth = 5;        // -1 = no index
+}
+
+message Selector {
+  int32 process_id = 1; // 0 = whole desktop
+  repeated SelectorStep steps = 2;
+}
+
+message Rect { double x = 1; double y = 2; double width = 3; double height = 4; }
+
+message ElementInfo {
+  string automation_id = 1;
+  string name = 2;
+  string control_type = 3;
+  string class_name = 4;
+  Rect bounds = 5;
+  bool is_enabled = 6;
+  bool is_offscreen = 7;
+  bool has_keyboard_focus = 8;
+  string value = 9;
+  string text = 10;
+  int32 toggle_state = 11; // -1 unsupported, 0 off, 1 on, 2 indeterminate
+}
+
+message QueryRequest { Selector selector = 1; int32 max_results = 2; }
+message QueryReply { repeated ElementInfo elements = 1; }
+
+enum ActionKind {
+  ACTION_KIND_UNSPECIFIED = 0;
+  ACTION_KIND_CLICK = 1;
+  ACTION_KIND_DOUBLE_CLICK = 2;
+  ACTION_KIND_RIGHT_CLICK = 3;
+  ACTION_KIND_FILL = 4;
+  ACTION_KIND_FOCUS = 5;
+  ACTION_KIND_PRESS = 6;   // text = key chord, e.g. "Control+S"
+  ACTION_KIND_TYPE = 7;    // text typed with real keyboard input
+  ACTION_KIND_CHECK = 8;
+  ACTION_KIND_UNCHECK = 9;
+  ACTION_KIND_EXPAND = 10;
+  ACTION_KIND_COLLAPSE = 11;
+  ACTION_KIND_SELECT = 12;
+}
+
+enum InputMode {
+  INPUT_MODE_AUTO = 0;     // UIA pattern first, real input fallback
+  INPUT_MODE_PATTERN = 1;
+  INPUT_MODE_REAL = 2;
+}
+
+message ActRequest {
+  Selector selector = 1;
+  ActionKind action = 2;
+  string text = 3;
+  InputMode input = 4;
+}
+message ActReply { bool used_real_input = 1; }
+
+message ScreenshotRequest { Selector selector = 1; } // empty selector = full screen
+message ScreenshotReply { bytes png = 1; }
+
+message ReadFileRequest { string path = 1; }
+message ReadFileReply { bytes content = 1; }
+message WriteFileRequest { string path = 1; bytes content = 2; }
+message WriteFileReply {}

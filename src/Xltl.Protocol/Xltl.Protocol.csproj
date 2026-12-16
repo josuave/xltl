@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(XltlTfm)</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Ship XML docs for what is documented; don't fail the build on the rest yet. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PackageId>Xltl.Protocol</PackageId>
+    <Description>gRPC contract between the xltl host library and the in-sandbox agent.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Net.Client" />
+    <PackageReference Include="Grpc.Tools" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Protobuf Include="xltl.proto" GrpcServices="Both" />
+  </ItemGroup>
+</Project>

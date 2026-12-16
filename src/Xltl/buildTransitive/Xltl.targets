@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    From the Xltl NuGet package: copy the in-sandbox agent next to the test assembly as ./xltl-agent,
+    where WindowsSandbox looks for it by default. Set XltlCopyAgent=false to skip (then set SandboxOptions.AgentPath).
+  -->
+  <PropertyGroup>
+    <XltlAgentPackageDir>$(MSBuildThisFileDirectory)..\tools\xltl-agent\</XltlAgentPackageDir>
+  </PropertyGroup>
+  <Target Name="XltlCopyAgent" AfterTargets="Build" Condition="'$(XltlCopyAgent)' != 'false' and '$(OutputType)' != 'Library'">
+    <ItemGroup>
+      <_XltlAgentFile Include="$(XltlAgentPackageDir)**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_XltlAgentFile)" DestinationFolder="$(TargetDir)xltl-agent\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
