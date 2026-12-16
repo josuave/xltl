@@ -22,7 +22,7 @@ public class CharMapTests(SandboxFixture fixture) : SandboxTest(fixture)
 
 ## Install
 
-Packages (`Xltl.Xunit`, `Xltl.Reqnroll`, `Xltl`, `Xltl.Protocol`) are on this repo's private GitHub Packages feed. See [Getting started](docs/getting-started.md) for the feed, a test project and a first test.
+Packages (`Xltl.Xunit`, `Xltl.Reqnroll`, `Xltl`) are on this repo's private GitHub Packages feed. See [Getting started](docs/getting-started.md) for the feed, a test project and a first test.
 
 ## How it works
 
@@ -67,7 +67,7 @@ await Sandbox.Tracing.StopAsync("checkout.trace.zip");
 
 | Path | What |
 | --- | --- |
-| `src/Xltl.Protocol` | gRPC contract (`xltl.proto`) |
+| `src/Protocol` | gRPC contract between host and agent (`xltl.proto`, internal) |
 | `src/Xltl` | Host API: `WindowsSandbox`, `App`, `Locator`, `Assertions` |
 | `src/Xltl.Agent` | In-sandbox agent (self-contained win-x64 exe) |
 | `src/Xltl.Xunit` | xUnit v3 fixtures |

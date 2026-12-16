@@ -12,6 +12,8 @@ public class SandboxFixture : IAsyncLifetime
 {
     private WindowsSandbox? _sandbox;
 
+    /// <summary>The running sandbox.</summary>
+    /// <exception cref="InvalidOperationException">The fixture skipped starting it (see <see cref="SkipReason"/>).</exception>
     public WindowsSandbox Sandbox => _sandbox ?? throw new InvalidOperationException("Sandbox not started.");
 
     /// <summary>
@@ -23,13 +25,16 @@ public class SandboxFixture : IAsyncLifetime
     /// <summary>A <see cref="SkipReason"/> that skips unless <c>XLTL_E2E=1</c>.</summary>
     protected static string? SkipUnlessOptedIn => SandboxOptIn.SkipReason;
 
+    /// <summary>Options for the sandbox. Override to map your app in, install it in <see cref="SandboxOptions.Setup"/>, or change timeouts.</summary>
     protected virtual SandboxOptions CreateOptions() => new();
 
+    /// <summary>Starts the sandbox unless <see cref="SkipReason"/> is set. Called by xUnit.</summary>
     public async ValueTask InitializeAsync()
     {
-        if (SkipReason is null) _sandbox = await WindowsSandbox.LaunchAsync(CreateOptions());
+        if (SkipReason is null) _sandbox = await WindowsSandbox.StartAsync(CreateOptions());
     }
 
+    /// <summary>Stops the sandbox. Called by xUnit.</summary>
     public async ValueTask DisposeAsync()
     {
         if (_sandbox is not null) await _sandbox.DisposeAsync();
@@ -45,6 +50,7 @@ public class SandboxFixture : IAsyncLifetime
 [SupportedOSPlatform("windows")]
 public abstract class SandboxTest(SandboxFixture fixture) : IAsyncLifetime
 {
+    /// <summary>The shared sandbox.</summary>
     protected WindowsSandbox Sandbox => fixture.Sandbox;
 
     /// <summary>Skips the test when the fixture has a <see cref="SandboxFixture.SkipReason"/>. Call the base first when overriding.</summary>
@@ -56,6 +62,7 @@ public abstract class SandboxTest(SandboxFixture fixture) : IAsyncLifetime
         return ValueTask.CompletedTask;
     }
 
+    /// <summary>Saves the trace and a failure screenshot, then resets the sandbox. Call the base when overriding.</summary>
     public virtual async ValueTask DisposeAsync()
     {
         if (fixture.SkipReason is not null)

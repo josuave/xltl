@@ -176,11 +176,11 @@ using Xltl.Reqnroll;
 
 public sealed class MyAppSandbox : IXltlSandboxFactory
 {
-    public Task<WindowsSandbox> LaunchAsync(CancellationToken ct = default)
+    public Task<WindowsSandbox> StartAsync(CancellationToken cancellationToken = default)
     {
         var options = new SandboxOptions();
         options.MappedFolders.Add(new MappedFolder(@"C:\src\MyApp\bin\Release\publish", @"C:\MyApp"));
-        return WindowsSandbox.LaunchAsync(options, ct);
+        return WindowsSandbox.StartAsync(options, cancellationToken);
     }
 }
 
@@ -209,4 +209,4 @@ public sealed class NoteSteps(XltlContext context)
 
 ## Releasing xltl (maintainers)
 
-Push a tag `vX.Y.Z` (for example `v0.1.0-alpha.1`). The [Packages workflow](../.github/workflows/packages.yml) packs `Xltl`, `Xltl.Xunit`, `Xltl.Reqnroll` and `Xltl.Protocol` at that version and pushes them to GitHub Packages with the workflow's `GITHUB_TOKEN`. A manual run pushes `0.0.0-ci.<run>` for trying a branch. Pull requests that touch packaging only pack.
+Push a tag `vX.Y.Z` (for example `v0.1.0-alpha.1`). The [Packages workflow](../.github/workflows/packages.yml) packs `Xltl`, `Xltl.Xunit` and `Xltl.Reqnroll` at that version and pushes them to GitHub Packages with the workflow's `GITHUB_TOKEN`. A manual run pushes `0.0.0-ci.<run>` for trying a branch. Pull requests that touch packaging only pack.

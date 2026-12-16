@@ -8,15 +8,17 @@ using Xltl.Reqnroll;
 
 namespace Xltl.Reqnroll.Tests;
 
+using ElementInfo = Xltl.Protocol.ElementInfo;
+
 /// <summary>Launches a real <see cref="WindowsSandbox"/> over a fake backend/agent, so the
 /// full Reqnroll lifecycle runs on any OS. State is static so steps can assert on it.</summary>
 public sealed class FakeSandboxFactory : IXltlSandboxFactory
 {
-    public static FakeAgent Agent { get; } = new();
+    internal static FakeAgent Agent { get; } = new();
     public static string Artifacts { get; } = Directory.CreateTempSubdirectory("xltl-reqnroll-artifacts-").FullName;
     public static List<string> HookLog { get; } = [];
 
-    public async Task<WindowsSandbox> LaunchAsync(CancellationToken ct = default)
+    public async Task<WindowsSandbox> StartAsync(CancellationToken ct = default)
     {
         var agentDir = Directory.CreateTempSubdirectory("xltl-reqnroll-agent-").FullName;
         await File.WriteAllTextAsync(Path.Combine(agentDir, "Xltl.Agent.exe"), "", ct);
@@ -27,7 +29,7 @@ public sealed class FakeSandboxFactory : IXltlSandboxFactory
             Trace = TraceMode.On,
             StartTimeout = TimeSpan.FromSeconds(10),
         };
-        return await WindowsSandbox.LaunchAsync(options, new FakeBackend(), (_, _) => Agent, ct);
+        return await WindowsSandbox.StartAsync(options, new FakeBackend(), (_, _) => Agent, ct);
     }
 
     private sealed class FakeBackend : ISandboxBackend
@@ -39,7 +41,7 @@ public sealed class FakeSandboxFactory : IXltlSandboxFactory
     }
 }
 
-public sealed class FakeAgent : IAgentConnection
+internal sealed class FakeAgent : IAgentConnection
 {
     public List<ActRequest> Actions { get; } = [];
     public int Resets { get; private set; }

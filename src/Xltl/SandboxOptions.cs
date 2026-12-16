@@ -1,18 +1,38 @@
 namespace Xltl;
 
 /// <summary>A host folder exposed inside the sandbox.</summary>
+/// <param name="HostPath">Folder on the host. Must exist.</param>
+/// <param name="SandboxPath">Where it appears inside the sandbox, such as <c>C:\MyApp</c>.</param>
+/// <param name="ReadOnly">Whether the sandbox can only read it. Default true.</param>
 public sealed record MappedFolder(string HostPath, string SandboxPath, bool ReadOnly = true);
 
-public enum TraceMode { Off, On, RetainOnFailure }
+/// <summary>When <c>SandboxTest</c> and the Reqnroll hooks save a trace zip. See <see cref="SandboxOptions.Trace"/>.</summary>
+public enum TraceMode
+{
+    /// <summary>Never record (no screenshots taken).</summary>
+    Off,
+    /// <summary>Record and save a trace for every test.</summary>
+    On,
+    /// <summary>Record every test, save the trace only when it fails.</summary>
+    RetainOnFailure,
+}
 
 /// <summary>Settings for one Windows Sandbox instance. Maps onto the .wsb configuration schema.</summary>
 public sealed class SandboxOptions
 {
-    /// <summary>Required for the gRPC channel to the agent. Default true.</summary>
+    /// <summary>Guest networking. Required for the host to reach the agent, so leave it on. Default true.</summary>
     public bool Networking { get; set; } = true;
+
+    /// <summary>GPU acceleration in the guest (.wsb <c>VGpu</c>). Default false.</summary>
     public bool VGpu { get; set; }
+
+    /// <summary>Guest memory in MB (.wsb <c>MemoryInMB</c>). Null for the Windows default.</summary>
     public int? MemoryMb { get; set; }
+
+    /// <summary>Share the clipboard between host and guest (.wsb <c>ClipboardRedirection</c>). Default false, so tests can't read or clobber yours.</summary>
     public bool ClipboardRedirection { get; set; }
+
+    /// <summary>Host folders to expose in the guest, such as the build of the app under test.</summary>
     public List<MappedFolder> MappedFolders { get; } = [];
 
     /// <summary>Folder containing the published agent (Xltl.Agent.exe). Defaults to "xltl-agent" next to the test assembly.</summary>
@@ -36,5 +56,6 @@ public sealed class SandboxOptions
     /// <summary>Runs once after the agent is ready (install MSI/MSIX, seed registry, ...).</summary>
     public Func<WindowsSandbox, Task>? Setup { get; set; }
 
+    /// <summary>When the test integrations save a trace zip to <see cref="WindowsSandbox.ArtifactsDirectory"/>. Default <see cref="TraceMode.RetainOnFailure"/>.</summary>
     public TraceMode Trace { get; set; } = TraceMode.RetainOnFailure;
 }

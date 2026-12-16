@@ -26,7 +26,7 @@ public class SandboxE2ETests(E2EFixture fixture) : SandboxTest(fixture)
     {
         var r = await Sandbox.RunAsync("cmd.exe", "/c echo hello");
         Assert.Equal(0, r.ExitCode);
-        Assert.Equal("hello", r.Stdout.Trim());
+        Assert.Equal("hello", r.StandardOutput.Trim());
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public class SandboxE2ETests(E2EFixture fixture) : SandboxTest(fixture)
         const string path = @"C:\Users\WDAGUtilityAccount\xltl.txt";
         await Sandbox.Files.WriteAllTextAsync(path, "hello from xltl");
         var r = await Sandbox.RunAsync("cmd.exe", $"/c type {path}");
-        Assert.Equal("hello from xltl", r.Stdout.Trim());
+        Assert.Equal("hello from xltl", r.StandardOutput.Trim());
         Assert.Equal("hello from xltl", await Sandbox.Files.ReadAllTextAsync(path));
     }
 
@@ -53,7 +53,7 @@ public class SandboxE2ETests(E2EFixture fixture) : SandboxTest(fixture)
         var encoded = Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script));
         var r = await Sandbox.RunAsync("powershell.exe", $"-NoProfile -EncodedCommand {encoded}");
         Assert.Equal(0, r.ExitCode);
-        Assert.Equal($"found=True visible={!E2EFixture.Tray}", r.Stdout.Trim());
+        Assert.Equal($"found=True visible={!E2EFixture.Tray}", r.StandardOutput.Trim());
     }
 
     [Fact]

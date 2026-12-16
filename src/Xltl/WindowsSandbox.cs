@@ -17,7 +17,7 @@ public sealed class WindowsSandbox : IAsyncDisposable
     private bool _disposed;
 
     private WindowsSandbox(string id, ISandboxBackend backend, IAgentConnection agent, SandboxOptions options,
-        string stagingDir, string artifactsDir, HelloReply hello)
+        string stagingDir, string artifactsDir, AgentInfo agentInfo)
     {
         Id = id;
         _backend = backend;
@@ -25,27 +25,43 @@ public sealed class WindowsSandbox : IAsyncDisposable
         Options = options;
         _stagingDir = stagingDir;
         ArtifactsDirectory = artifactsDir;
-        AgentInfo = hello;
+        AgentInfo = agentInfo;
         Files = new SandboxFiles(agent);
         Tracing = new Tracing(agent);
     }
 
+    /// <summary>The wsb id of this sandbox. Also names its default artifacts folder.</summary>
     public string Id { get; }
+
+    /// <summary>The options the sandbox was started with.</summary>
     public SandboxOptions Options { get; }
-    public IAgentConnection Agent { get; }
-    public HelloReply AgentInfo { get; }
+
+    internal IAgentConnection Agent { get; }
+
+    /// <summary>What the in-sandbox agent reported when it connected.</summary>
+    public AgentInfo AgentInfo { get; }
+
+    /// <summary>Host folder for traces, screenshots and logs (mapped into the guest). See <see cref="SandboxOptions.ArtifactsPath"/>.</summary>
     public string ArtifactsDirectory { get; }
+
+    /// <summary>Reads and writes files inside the sandbox.</summary>
     public SandboxFiles Files { get; }
 
     /// <summary>Records actions and assertions into a trace zip. See <see cref="SandboxOptions.Trace"/>.</summary>
     public Tracing Tracing { get; }
 
-    /// <summary>Boots a new sandbox, starts the agent and waits for its handshake.</summary>
+    /// <summary>
+    /// Boots a new sandbox, starts the agent in it and waits for its handshake, then runs <see cref="SandboxOptions.Setup"/>.
+    /// Dispose the result to shut the sandbox down.
+    /// </summary>
+    /// <exception cref="SandboxException">
+    /// Windows Sandbox is missing or busy (only one can run per machine), or the sandbox did not become ready within <see cref="SandboxOptions.StartTimeout"/>.
+    /// </exception>
     [SupportedOSPlatform("windows")]
-    public static Task<WindowsSandbox> LaunchAsync(SandboxOptions? options = null, CancellationToken ct = default) =>
-        LaunchAsync(options ?? new SandboxOptions(), new WsbCli(), (addr, token) => new GrpcAgentConnection(addr, token), ct);
+    public static Task<WindowsSandbox> StartAsync(SandboxOptions? options = null, CancellationToken cancellationToken = default) =>
+        StartAsync(options ?? new SandboxOptions(), new WsbCli(), (addr, token) => new GrpcAgentConnection(addr, token), cancellationToken);
 
-    internal static async Task<WindowsSandbox> LaunchAsync(SandboxOptions options, ISandboxBackend backend,
+    internal static async Task<WindowsSandbox> StartAsync(SandboxOptions options, ISandboxBackend backend,
         Func<Uri, string, IAgentConnection> connect, CancellationToken ct)
     {
         var id = Guid.NewGuid().ToString();
@@ -79,7 +95,7 @@ public sealed class WindowsSandbox : IAsyncDisposable
             var hello = await Retry(async () =>
             {
                 try { return await agent.HelloAsync(token); }
-                catch (Grpc.Core.RpcException e) when (e.StatusCode != Grpc.Core.StatusCode.Unauthenticated) { return null; }
+                catch (AgentException e) when (e.StatusCode != Grpc.Core.StatusCode.Unauthenticated) { return null; }
                 // The per-call Hello deadline surfaces as OperationCanceledException (ThrowOperationCanceledOnCancellation).
                 // While the guest is still logging on, connects can hang until that deadline: keep retrying.
                 catch (OperationCanceledException) when (!token.IsCancellationRequested) { return null; }
@@ -88,7 +104,7 @@ public sealed class WindowsSandbox : IAsyncDisposable
             if (hello.AgentVersion != HostVersion.Current)
                 throw new SandboxException($"Agent version {hello.AgentVersion} does not match host {HostVersion.Current}.");
 
-            var sandbox = new WindowsSandbox(id, backend, agent, options, staging, artifacts, hello);
+            var sandbox = new WindowsSandbox(id, backend, agent, options, staging, artifacts, AgentInfo.From(hello));
             if (options.Setup is not null) await options.Setup(sandbox);
             return sandbox;
         }
@@ -106,35 +122,51 @@ public sealed class WindowsSandbox : IAsyncDisposable
         }
     }
 
-    /// <summary>Starts a process and returns an <see cref="App"/> to drive its UI.</summary>
-    public async Task<App> LaunchAsync(string fileName, string arguments = "", string workingDirectory = "", CancellationToken ct = default)
+    /// <summary>Starts a process in the sandbox without waiting for it, and returns an <see cref="App"/> to drive its UI.</summary>
+    /// <param name="fileName">Executable path inside the sandbox, or a name on the guest's PATH.</param>
+    /// <param name="arguments">Command-line arguments.</param>
+    /// <param name="workingDirectory">Working directory inside the sandbox. Empty for the default.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="AgentException">The process could not be started.</exception>
+    public async Task<App> LaunchAsync(string fileName, string arguments = "", string workingDirectory = "", CancellationToken cancellationToken = default)
     {
         var title = arguments.Length > 0 ? $"Launch {fileName} {arguments}" : $"Launch {fileName}";
         var reply = Tracing.IsRecording
-            ? await Tracing.RecordAsync("launch", title, null, before: false, _ => Launch(), ct)
+            ? await Tracing.RecordAsync("launch", title, null, before: false, _ => Launch(), cancellationToken)
             : await Launch();
         return new App(Agent, reply.ProcessId, Options.DefaultTimeout, Tracing);
 
         Task<LaunchReply> Launch() =>
-            Agent.LaunchAsync(new LaunchRequest { FileName = fileName, Arguments = arguments, WorkingDirectory = workingDirectory }, ct);
+            Agent.LaunchAsync(new LaunchRequest { FileName = fileName, Arguments = arguments, WorkingDirectory = workingDirectory }, cancellationToken);
     }
 
-    /// <summary>Runs a command to completion and returns its output.</summary>
-    public async Task<RunReply> RunAsync(string fileName, string arguments = "", TimeSpan? timeout = null, CancellationToken ct = default) =>
-        await Agent.RunAsync(new RunRequest
+    /// <summary>Runs a command in the sandbox to completion and returns its exit code and output. Good for setup (installers, <c>reg.exe</c>).</summary>
+    /// <param name="fileName">Executable path inside the sandbox, or a name on the guest's PATH.</param>
+    /// <param name="arguments">Command-line arguments.</param>
+    /// <param name="workingDirectory">Working directory inside the sandbox. Empty for the default.</param>
+    /// <param name="timeout">Kill the process after this long and set <see cref="RunResult.TimedOut"/>. Default 5 minutes.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <remarks>A non-zero exit code does not throw: check <see cref="RunResult.ExitCode"/>.</remarks>
+    public async Task<RunResult> RunAsync(string fileName, string arguments = "", string workingDirectory = "", TimeSpan? timeout = null,
+        CancellationToken cancellationToken = default) =>
+        RunResult.From(await Agent.RunAsync(new RunRequest
         {
             FileName = fileName,
             Arguments = arguments,
+            WorkingDirectory = workingDirectory,
             TimeoutMs = (int)(timeout ?? TimeSpan.FromMinutes(5)).TotalMilliseconds,
-        }, ct);
+        }, cancellationToken));
 
-    /// <summary>Locators over the whole guest desktop (not scoped to one process).</summary>
+    /// <summary>Locators over the whole guest desktop, not scoped to one process. Use for shells, dialogs from other processes, and the like.</summary>
     public Locator Desktop => new(Agent, 0, [], Options.DefaultTimeout, Tracing);
 
-    public Task<byte[]> ScreenshotAsync(CancellationToken ct = default) => Agent.ScreenshotAsync(null, ct);
+    /// <summary>A PNG of the whole guest screen.</summary>
+    public Task<byte[]> ScreenshotAsync(CancellationToken cancellationToken = default) => Agent.ScreenshotAsync(null, cancellationToken);
 
-    /// <summary>Kills everything launched since the last reset. Cheap per-test isolation.</summary>
-    public async Task ResetAsync(CancellationToken ct = default) => await Agent.ResetAsync(ct);
+    /// <summary>Kills every process started with <see cref="LaunchAsync(string, string, string, CancellationToken)"/> since the last reset. Cheap per-test isolation.</summary>
+    public async Task ResetAsync(CancellationToken cancellationToken = default) => await Agent.ResetAsync(cancellationToken);
+
+    /// <summary>Stops the sandbox and deletes its staging folder. The artifacts folder is kept.</summary>
 
     public async ValueTask DisposeAsync()
     {
@@ -178,13 +210,28 @@ public sealed class WindowsSandbox : IAsyncDisposable
     }
 }
 
-public sealed class SandboxFiles(IAgentConnection agent)
+/// <summary>File access inside the sandbox, through the agent. Paths are guest paths, such as <c>C:\Users\WDAGUtilityAccount\Desktop\a.txt</c>.</summary>
+public sealed class SandboxFiles
 {
-    public async Task<string> ReadAllTextAsync(string guestPath, CancellationToken ct = default) =>
-        Encoding.UTF8.GetString(await agent.ReadFileAsync(guestPath, ct));
+    private readonly IAgentConnection _agent;
 
-    public Task WriteAllTextAsync(string guestPath, string content, CancellationToken ct = default) =>
-        agent.WriteFileAsync(guestPath, Encoding.UTF8.GetBytes(content), ct);
+    internal SandboxFiles(IAgentConnection agent) => _agent = agent;
 
-    public Task<byte[]> ReadAllBytesAsync(string guestPath, CancellationToken ct = default) => agent.ReadFileAsync(guestPath, ct);
+    /// <summary>Reads a guest file as UTF-8 text.</summary>
+    /// <exception cref="AgentException">The file does not exist or cannot be read.</exception>
+    public async Task<string> ReadAllTextAsync(string guestPath, CancellationToken cancellationToken = default) =>
+        Encoding.UTF8.GetString(await _agent.ReadFileAsync(guestPath, cancellationToken));
+
+    /// <summary>Reads a guest file's bytes.</summary>
+    /// <exception cref="AgentException">The file does not exist or cannot be read.</exception>
+    public Task<byte[]> ReadAllBytesAsync(string guestPath, CancellationToken cancellationToken = default) =>
+        _agent.ReadFileAsync(guestPath, cancellationToken);
+
+    /// <summary>Writes UTF-8 text to a guest file, creating its folder and replacing any existing file.</summary>
+    public Task WriteAllTextAsync(string guestPath, string content, CancellationToken cancellationToken = default) =>
+        _agent.WriteFileAsync(guestPath, Encoding.UTF8.GetBytes(content), cancellationToken);
+
+    /// <summary>Writes bytes to a guest file, creating its folder and replacing any existing file.</summary>
+    public Task WriteAllBytesAsync(string guestPath, byte[] content, CancellationToken cancellationToken = default) =>
+        _agent.WriteFileAsync(guestPath, content, cancellationToken);
 }

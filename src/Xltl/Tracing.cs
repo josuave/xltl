@@ -34,6 +34,7 @@ public sealed class Tracing
     /// <summary>Capture a full-screen PNG before and after each action and after each assertion. Default true.</summary>
     public bool Screenshots { get; set; } = true;
 
+    /// <summary>True between <see cref="Start"/> and <see cref="StopAsync"/> or <see cref="Discard"/>.</summary>
     public bool IsRecording => _session is not null;
 
     /// <summary>Starts a new trace, dropping any trace in progress.</summary>
@@ -44,7 +45,7 @@ public sealed class Tracing
 
     /// <summary>Stops recording and writes the trace zip. <paramref name="error"/> marks the trace as failed.</summary>
     /// <returns>The zip path.</returns>
-    public async Task<string> StopAsync(string zipPath, string? error = null, CancellationToken ct = default)
+    public async Task<string> StopAsync(string zipPath, string? error = null, CancellationToken cancellationToken = default)
     {
         Session s;
         lock (_gate)
@@ -52,7 +53,7 @@ public sealed class Tracing
             s = _session ?? throw new InvalidOperationException("Tracing was not started.");
             _session = null;
         }
-        await WriteAsync(s, zipPath, error, ct);
+        await WriteAsync(s, zipPath, error, cancellationToken);
         return zipPath;
     }
 

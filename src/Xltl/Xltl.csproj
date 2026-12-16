@@ -10,7 +10,11 @@
     <Description>Playwright-style UI testing for Windows apps running inside Windows Sandbox.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Xltl.Protocol\Xltl.Protocol.csproj" />
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Net.Client" />
+    <PackageReference Include="Grpc.Tools" PrivateAssets="all" />
+    <!-- The wire contract is an implementation detail: generated types are internal. -->
+    <Protobuf Include="..\Protocol\xltl.proto" Link="Protocol\xltl.proto" GrpcServices="Client" Access="Internal" />
   </ItemGroup>
   <!--
     The package carries the published agent (self-contained win-x64) under tools/xltl-agent/.

@@ -21,7 +21,7 @@ public class WindowsSandboxTests : IDisposable
         Uri? address = null;
         string? token = null;
 
-        await using (var sbx = await WindowsSandbox.LaunchAsync(o, backend, (a, t) => { address = a; token = t; return new FakeAgent(); }, default))
+        await using (var sbx = await WindowsSandbox.StartAsync(o, backend, (a, t) => { address = a; token = t; return new FakeAgent(); }, default))
         {
             Assert.Equal(["start", "connect", "ip"], backend.Calls);
             Assert.Equal(new Uri("http://172.20.0.2:50555"), address);
@@ -38,7 +38,7 @@ public class WindowsSandboxTests : IDisposable
     {
         var backend = new FakeBackend();
         var ex = await Assert.ThrowsAsync<SandboxException>(() =>
-            WindowsSandbox.LaunchAsync(Options(), backend, (_, _) => new FakeAgent { Version = "9.9.9" }, default));
+            WindowsSandbox.StartAsync(Options(), backend, (_, _) => new FakeAgent { Version = "9.9.9" }, default));
         Assert.Contains("does not match", ex.Message);
         Assert.Equal("stop", backend.Calls[^1]);
     }
@@ -49,7 +49,7 @@ public class WindowsSandboxTests : IDisposable
         var backend = new FakeBackend();
         var o = Options();
         o.AgentPath = Path.Combine(_agentDir, "nope");
-        await Assert.ThrowsAsync<SandboxException>(() => WindowsSandbox.LaunchAsync(o, backend, (_, _) => new FakeAgent(), default));
+        await Assert.ThrowsAsync<SandboxException>(() => WindowsSandbox.StartAsync(o, backend, (_, _) => new FakeAgent(), default));
         Assert.Empty(backend.Calls);
     }
 
@@ -60,7 +60,7 @@ public class WindowsSandboxTests : IDisposable
     {
         var backend = new FakeBackend();
         await Assert.ThrowsAsync<SandboxException>(() =>
-            WindowsSandbox.LaunchAsync(Options(), backend, (_, _) => new FakeAgent { Version = "9.9.9" }, default));
+            WindowsSandbox.StartAsync(Options(), backend, (_, _) => new FakeAgent { Version = "9.9.9" }, default));
         var staging = System.Xml.Linq.XElement.Parse(backend.Config).Descendants("HostFolder").First().Value;
         Assert.False(Directory.Exists(staging));
     }
