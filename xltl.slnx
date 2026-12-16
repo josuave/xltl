@@ -11,6 +11,8 @@
     <Project Path="tests/Xltl.Reqnroll.Tests/Xltl.Reqnroll.Tests.csproj" />
   </Folder>
   <Folder Name="/examples/">
+    <Project Path="examples/notes/NotesApp/NotesApp.csproj" />
+    <Project Path="examples/notes/NotesApp.Tests/NotesApp.Tests.csproj" />
     <Project Path="examples/cairoshell/CairoShell.Tests.csproj" />
     <Project Path="examples/cairoshell-gherkin/CairoShell.Gherkin.Tests.csproj" />
   </Folder>

@@ -1,6 +1,7 @@
 # Getting started
 
 Write a test project that drives your Windows app inside Windows Sandbox.
+For a complete working version of everything below, see [examples/notes](../examples/notes).
 
 ## 1. Machine
 
@@ -12,7 +13,7 @@ Write a test project that drives your Windows app inside Windows Sandbox.
 
 ## 2. Package feed
 
-The packages are on the private GitHub Packages feed of `josuave`. You need a GitHub token with `read:packages`:
+The packages are on the GitHub Packages feed of `josuave`. GitHub Packages needs a token for NuGet even when the package is public, so you need a GitHub token with `read:packages`:
 
 - Locally: a [classic personal access token](https://github.com/settings/tokens/new?scopes=read:packages) with `read:packages`.
 - In GitHub Actions: `secrets.GITHUB_TOKEN` works once the package grants your repository access (package page > Package settings > Manage Actions access).

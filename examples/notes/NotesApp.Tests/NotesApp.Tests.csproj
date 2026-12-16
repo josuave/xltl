@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(XltlTfm)-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- In your own project: <PackageReference Include="Xltl.Xunit" Version="..." /> -->
+    <ProjectReference Include="..\..\..\src\Xltl.Xunit\Xltl.Xunit.csproj" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xltl" />
+    <Using Include="Xltl.Xunit" />
+    <Using Include="Xltl.Assertions" Static="true" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <Import Project="..\..\..\build\XltlAgent.targets" />
+
+  <!-- Publish the app under test next to the tests (bin/.../NotesApp), where NotesFixture maps it into the sandbox. -->
+  <PropertyGroup>
+    <NotesAppProject>$(MSBuildThisFileDirectory)..\NotesApp\NotesApp.csproj</NotesAppProject>
+  </PropertyGroup>
+  <Target Name="PublishNotesApp" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT'">
+    <MSBuild Projects="$(NotesAppProject)" Targets="Restore" Properties="Configuration=$(Configuration);NotesAppRestore=true" />
+    <MSBuild Projects="$(NotesAppProject)" Targets="Publish" Properties="Configuration=$(Configuration);PublishDir=$(TargetDir)NotesApp\" />
+  </Target>
+</Project>
