@@ -6,7 +6,7 @@ Write a test project that drives your Windows app inside Windows Sandbox.
 
 - Windows 11 24H2 or later, Pro, Enterprise or Education.
 - Windows Sandbox enabled (`Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM`, then reboot) and updated from the Store, so `wsb` is on PATH. Check with `wsb --version`.
-- .NET 11 SDK.
+- .NET 10 or later. The packages target `net10.0` and `net11.0`; the examples below use `net11.0`.
 - Only one sandbox can run per machine, so tests on one machine run one after another.
 - Real input and screenshots need an unlocked session and a visible, not minimized, sandbox window. On a CI runner, use an interactive (auto-logon) session, not a service.
 

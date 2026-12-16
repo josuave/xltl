@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>$(XltlTfm)</TargetFramework>
+    <TargetFrameworks>$(XltlLibraryTfms)</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <!-- xltl actions time out on their own; passing TestContext.Current.CancellationToken everywhere is optional. -->

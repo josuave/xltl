@@ -2,6 +2,9 @@
   <PropertyGroup>
     <!-- Override with -p:XltlTfm=net10.0 to build on machines without the .NET 11 SDK. -->
     <XltlTfm Condition="'$(XltlTfm)' == ''">net11.0</XltlTfm>
+    <!-- Packaged libraries (and their unit tests) also target the current LTS, so .NET 10 projects can use them. -->
+    <XltlLibraryTfms Condition="'$(XltlLibraryTfms)' == '' and '$(XltlTfm)' == 'net11.0'">net10.0;net11.0</XltlLibraryTfms>
+    <XltlLibraryTfms Condition="'$(XltlLibraryTfms)' == ''">$(XltlTfm)</XltlLibraryTfms>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

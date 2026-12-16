@@ -59,7 +59,7 @@ await Sandbox.Tracing.StopAsync("checkout.trace.zip");
 ## Requirements
 
 - Windows 11 24H2+ (Pro/Enterprise/Education) with Windows Sandbox enabled and updated from the Store (`wsb` on PATH).
-- .NET 11 SDK.
+- A test project targeting .NET 10 or later (the packages target `net10.0` and `net11.0`). Building this repo needs the .NET 11 SDK.
 - For real input and screenshots: an unlocked session and a visible (not minimized) sandbox window.
 - The sandbox image has no Notepad or other Store apps. Install the app under test in `SandboxOptions.Setup` or map it in.
 

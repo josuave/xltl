@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>$(XltlTfm)</TargetFramework>
+    <TargetFrameworks>$(XltlLibraryTfms)</TargetFrameworks>
     <RootNamespace>Xltl</RootNamespace>
     <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -28,7 +28,8 @@
   <ItemGroup>
     <None Include="buildTransitive\Xltl.targets" Pack="true" PackagePath="buildTransitive\" />
   </ItemGroup>
-  <Target Name="XltlPackAgent">
+  <!-- The agent is the same for every target framework: publish and pack it once. -->
+  <Target Name="XltlPackAgent" Condition="'$(TargetFramework)' == '$(XltlTfm)'">
     <MSBuild Projects="..\Xltl.Agent\Xltl.Agent.csproj" Targets="Restore"
              Properties="Configuration=$(Configuration);XltlAgentRestore=true" RemoveProperties="TargetFramework;RuntimeIdentifier" />
     <MSBuild Projects="..\Xltl.Agent\Xltl.Agent.csproj" Targets="Publish"

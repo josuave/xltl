@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>$(XltlTfm)</TargetFramework>
+    <TargetFrameworks>$(XltlLibraryTfms)</TargetFrameworks>
     <RootNamespace>Xltl.Reqnroll</RootNamespace>
     <IsPackable>true</IsPackable>
     <PackageId>Xltl.Reqnroll</PackageId>
