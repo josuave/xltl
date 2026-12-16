@@ -1,0 +1,306 @@
+#nullable enable
+const Xltl.SandboxOptIn.Variable = "XLTL_E2E" -> string!
+override sealed Xltl.ActionOptions.Equals(Xltl.LocatorOptions? other) -> bool
+override Xltl.ActionOptions.<Clone>$() -> Xltl.ActionOptions!
+override Xltl.ActionOptions.Equals(object? obj) -> bool
+override Xltl.ActionOptions.GetHashCode() -> int
+override Xltl.ActionOptions.ToString() -> string!
+override Xltl.AgentInfo.Equals(object? obj) -> bool
+override Xltl.AgentInfo.GetHashCode() -> int
+override Xltl.AgentInfo.ToString() -> string!
+override Xltl.AssertOptions.Equals(object? obj) -> bool
+override Xltl.AssertOptions.GetHashCode() -> int
+override Xltl.AssertOptions.ToString() -> string!
+override Xltl.ElementBounds.GetHashCode() -> int
+override Xltl.ElementInfo.Equals(object? obj) -> bool
+override Xltl.ElementInfo.GetHashCode() -> int
+override Xltl.ElementInfo.ToString() -> string!
+override Xltl.Locator.ToString() -> string!
+override Xltl.LocatorOptions.Equals(object? obj) -> bool
+override Xltl.LocatorOptions.GetHashCode() -> int
+override Xltl.LocatorOptions.ToString() -> string!
+override Xltl.MappedFolder.Equals(object? obj) -> bool
+override Xltl.MappedFolder.GetHashCode() -> int
+override Xltl.MappedFolder.ToString() -> string!
+override Xltl.RunResult.Equals(object? obj) -> bool
+override Xltl.RunResult.GetHashCode() -> int
+override Xltl.RunResult.ToString() -> string!
+static Xltl.ActionOptions.operator !=(Xltl.ActionOptions? left, Xltl.ActionOptions? right) -> bool
+static Xltl.ActionOptions.operator ==(Xltl.ActionOptions? left, Xltl.ActionOptions? right) -> bool
+static Xltl.AgentInfo.operator !=(Xltl.AgentInfo? left, Xltl.AgentInfo? right) -> bool
+static Xltl.AgentInfo.operator ==(Xltl.AgentInfo? left, Xltl.AgentInfo? right) -> bool
+static Xltl.Assertions.Expect(Xltl.Locator! locator) -> Xltl.LocatorAssertions!
+static Xltl.AssertOptions.operator !=(Xltl.AssertOptions? left, Xltl.AssertOptions? right) -> bool
+static Xltl.AssertOptions.operator ==(Xltl.AssertOptions? left, Xltl.AssertOptions? right) -> bool
+static Xltl.ElementBounds.operator !=(Xltl.ElementBounds left, Xltl.ElementBounds right) -> bool
+static Xltl.ElementBounds.operator ==(Xltl.ElementBounds left, Xltl.ElementBounds right) -> bool
+static Xltl.ElementInfo.operator !=(Xltl.ElementInfo? left, Xltl.ElementInfo? right) -> bool
+static Xltl.ElementInfo.operator ==(Xltl.ElementInfo? left, Xltl.ElementInfo? right) -> bool
+static Xltl.LocatorOptions.operator !=(Xltl.LocatorOptions? left, Xltl.LocatorOptions? right) -> bool
+static Xltl.LocatorOptions.operator ==(Xltl.LocatorOptions? left, Xltl.LocatorOptions? right) -> bool
+static Xltl.MappedFolder.operator !=(Xltl.MappedFolder? left, Xltl.MappedFolder? right) -> bool
+static Xltl.MappedFolder.operator ==(Xltl.MappedFolder? left, Xltl.MappedFolder? right) -> bool
+static Xltl.RunResult.operator !=(Xltl.RunResult? left, Xltl.RunResult? right) -> bool
+static Xltl.RunResult.operator ==(Xltl.RunResult? left, Xltl.RunResult? right) -> bool
+static Xltl.SandboxOptIn.Enabled.get -> bool
+static Xltl.SandboxOptIn.SkipReason.get -> string?
+static Xltl.WindowsSandbox.StartAsync(Xltl.SandboxOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.WindowsSandbox!>!
+virtual Xltl.LocatorOptions.<Clone>$() -> Xltl.LocatorOptions!
+virtual Xltl.LocatorOptions.EqualityContract.get -> System.Type!
+virtual Xltl.LocatorOptions.Equals(Xltl.LocatorOptions? other) -> bool
+virtual Xltl.LocatorOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
+Xltl.ActionOptions
+Xltl.ActionOptions.ActionOptions() -> void
+Xltl.ActionOptions.Equals(Xltl.ActionOptions? other) -> bool
+Xltl.ActionOptions.Force.get -> bool
+Xltl.ActionOptions.Force.init -> void
+Xltl.ActionOptions.Input.get -> Xltl.InputMode
+Xltl.ActionOptions.Input.init -> void
+Xltl.AgentException
+Xltl.AgentInfo
+Xltl.AgentInfo.<Clone>$() -> Xltl.AgentInfo!
+Xltl.AgentInfo.AgentInfo(string! AgentVersion, string! OsVersion, string! UserName, bool InteractiveSession) -> void
+Xltl.AgentInfo.AgentVersion.get -> string!
+Xltl.AgentInfo.AgentVersion.init -> void
+Xltl.AgentInfo.Deconstruct(out string! AgentVersion, out string! OsVersion, out string! UserName, out bool InteractiveSession) -> void
+Xltl.AgentInfo.Equals(Xltl.AgentInfo? other) -> bool
+Xltl.AgentInfo.InteractiveSession.get -> bool
+Xltl.AgentInfo.InteractiveSession.init -> void
+Xltl.AgentInfo.OsVersion.get -> string!
+Xltl.AgentInfo.OsVersion.init -> void
+Xltl.AgentInfo.UserName.get -> string!
+Xltl.AgentInfo.UserName.init -> void
+Xltl.App
+Xltl.App.MainWindow.get -> Xltl.Locator!
+Xltl.App.ProcessId.get -> int
+Xltl.App.Window(string? name = null, bool exact = true, string? automationId = null) -> Xltl.Locator!
+Xltl.Assertions
+Xltl.AssertOptions
+Xltl.AssertOptions.<Clone>$() -> Xltl.AssertOptions!
+Xltl.AssertOptions.AssertOptions() -> void
+Xltl.AssertOptions.Equals(Xltl.AssertOptions? other) -> bool
+Xltl.AssertOptions.Timeout.get -> System.TimeSpan?
+Xltl.AssertOptions.Timeout.init -> void
+Xltl.ControlType
+Xltl.ControlType.AppBar = 0 -> Xltl.ControlType
+Xltl.ControlType.Button = 1 -> Xltl.ControlType
+Xltl.ControlType.Calendar = 2 -> Xltl.ControlType
+Xltl.ControlType.CheckBox = 3 -> Xltl.ControlType
+Xltl.ControlType.ComboBox = 4 -> Xltl.ControlType
+Xltl.ControlType.Custom = 5 -> Xltl.ControlType
+Xltl.ControlType.DataGrid = 6 -> Xltl.ControlType
+Xltl.ControlType.DataItem = 7 -> Xltl.ControlType
+Xltl.ControlType.Document = 8 -> Xltl.ControlType
+Xltl.ControlType.Edit = 9 -> Xltl.ControlType
+Xltl.ControlType.Group = 10 -> Xltl.ControlType
+Xltl.ControlType.Header = 11 -> Xltl.ControlType
+Xltl.ControlType.HeaderItem = 12 -> Xltl.ControlType
+Xltl.ControlType.Hyperlink = 13 -> Xltl.ControlType
+Xltl.ControlType.Image = 14 -> Xltl.ControlType
+Xltl.ControlType.List = 15 -> Xltl.ControlType
+Xltl.ControlType.ListItem = 16 -> Xltl.ControlType
+Xltl.ControlType.Menu = 17 -> Xltl.ControlType
+Xltl.ControlType.MenuBar = 18 -> Xltl.ControlType
+Xltl.ControlType.MenuItem = 19 -> Xltl.ControlType
+Xltl.ControlType.Pane = 20 -> Xltl.ControlType
+Xltl.ControlType.ProgressBar = 21 -> Xltl.ControlType
+Xltl.ControlType.RadioButton = 22 -> Xltl.ControlType
+Xltl.ControlType.ScrollBar = 23 -> Xltl.ControlType
+Xltl.ControlType.SemanticZoom = 24 -> Xltl.ControlType
+Xltl.ControlType.Separator = 25 -> Xltl.ControlType
+Xltl.ControlType.Slider = 26 -> Xltl.ControlType
+Xltl.ControlType.Spinner = 27 -> Xltl.ControlType
+Xltl.ControlType.SplitButton = 28 -> Xltl.ControlType
+Xltl.ControlType.StatusBar = 29 -> Xltl.ControlType
+Xltl.ControlType.Tab = 30 -> Xltl.ControlType
+Xltl.ControlType.TabItem = 31 -> Xltl.ControlType
+Xltl.ControlType.Table = 32 -> Xltl.ControlType
+Xltl.ControlType.Text = 33 -> Xltl.ControlType
+Xltl.ControlType.Thumb = 34 -> Xltl.ControlType
+Xltl.ControlType.TitleBar = 35 -> Xltl.ControlType
+Xltl.ControlType.ToolBar = 36 -> Xltl.ControlType
+Xltl.ControlType.ToolTip = 37 -> Xltl.ControlType
+Xltl.ControlType.Tree = 38 -> Xltl.ControlType
+Xltl.ControlType.TreeItem = 39 -> Xltl.ControlType
+Xltl.ControlType.Window = 40 -> Xltl.ControlType
+Xltl.ElementBounds
+Xltl.ElementBounds.Deconstruct(out double X, out double Y, out double Width, out double Height) -> void
+Xltl.ElementBounds.ElementBounds() -> void
+Xltl.ElementBounds.ElementBounds(double X, double Y, double Width, double Height) -> void
+Xltl.ElementBounds.Equals(Xltl.ElementBounds other) -> bool
+Xltl.ElementBounds.Height.get -> double
+Xltl.ElementBounds.Height.init -> void
+Xltl.ElementBounds.Width.get -> double
+Xltl.ElementBounds.Width.init -> void
+Xltl.ElementBounds.X.get -> double
+Xltl.ElementBounds.X.init -> void
+Xltl.ElementBounds.Y.get -> double
+Xltl.ElementBounds.Y.init -> void
+Xltl.ElementInfo
+Xltl.ElementInfo.<Clone>$() -> Xltl.ElementInfo!
+Xltl.ElementInfo.AutomationId.get -> string!
+Xltl.ElementInfo.AutomationId.init -> void
+Xltl.ElementInfo.Bounds.get -> Xltl.ElementBounds
+Xltl.ElementInfo.Bounds.init -> void
+Xltl.ElementInfo.ClassName.get -> string!
+Xltl.ElementInfo.ClassName.init -> void
+Xltl.ElementInfo.ControlType.get -> string!
+Xltl.ElementInfo.ControlType.init -> void
+Xltl.ElementInfo.ElementInfo() -> void
+Xltl.ElementInfo.Equals(Xltl.ElementInfo? other) -> bool
+Xltl.ElementInfo.HasKeyboardFocus.get -> bool
+Xltl.ElementInfo.HasKeyboardFocus.init -> void
+Xltl.ElementInfo.IsEnabled.get -> bool
+Xltl.ElementInfo.IsEnabled.init -> void
+Xltl.ElementInfo.IsOffscreen.get -> bool
+Xltl.ElementInfo.IsOffscreen.init -> void
+Xltl.ElementInfo.Name.get -> string!
+Xltl.ElementInfo.Name.init -> void
+Xltl.ElementInfo.Text.get -> string!
+Xltl.ElementInfo.Text.init -> void
+Xltl.ElementInfo.ToggleState.get -> Xltl.ToggleState
+Xltl.ElementInfo.ToggleState.init -> void
+Xltl.ElementInfo.Value.get -> string!
+Xltl.ElementInfo.Value.init -> void
+Xltl.InputMode
+Xltl.InputMode.Auto = 0 -> Xltl.InputMode
+Xltl.InputMode.Pattern = 1 -> Xltl.InputMode
+Xltl.InputMode.Real = 2 -> Xltl.InputMode
+Xltl.Locator
+Xltl.Locator.CheckAsync(Xltl.ActionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.Locator.ClickAsync(Xltl.ActionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.Locator.CollapseAsync(Xltl.ActionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.Locator.CountAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Xltl.Locator.DefaultTimeout.get -> System.TimeSpan
+Xltl.Locator.DoubleClickAsync(Xltl.ActionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.Locator.ExpandAsync(Xltl.ActionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.Locator.FillAsync(string! value, Xltl.ActionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.Locator.First.get -> Xltl.Locator!
+Xltl.Locator.FocusAsync(Xltl.ActionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.Locator.GetByAutomationId(string! automationId) -> Xltl.Locator!
+Xltl.Locator.GetByClassName(string! className) -> Xltl.Locator!
+Xltl.Locator.GetByName(string! name, bool exact = true) -> Xltl.Locator!
+Xltl.Locator.GetByRole(Xltl.ControlType role, string? name = null, bool exact = true) -> Xltl.Locator!
+Xltl.Locator.InfoAsync(Xltl.LocatorOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.ElementInfo!>!
+Xltl.Locator.IsVisibleAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Xltl.Locator.Nth(int index) -> Xltl.Locator!
+Xltl.Locator.PressAsync(string! keys, Xltl.ActionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.Locator.RightClickAsync(Xltl.ActionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.Locator.ScreenshotAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
+Xltl.Locator.SelectAsync(Xltl.ActionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.Locator.TextAsync(Xltl.LocatorOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Xltl.Locator.TypeAsync(string! text, Xltl.ActionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.Locator.UncheckAsync(Xltl.ActionOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.Locator.ValueAsync(Xltl.LocatorOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Xltl.Locator.WaitForAsync(Xltl.LocatorOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.LocatorAssertions
+Xltl.LocatorAssertions.Not.get -> Xltl.LocatorAssertions!
+Xltl.LocatorAssertions.ToBeCheckedAsync(Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
+Xltl.LocatorAssertions.ToBeEnabledAsync(Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
+Xltl.LocatorAssertions.ToBeVisibleAsync(Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
+Xltl.LocatorAssertions.ToHaveCountAsync(int expected, Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
+Xltl.LocatorAssertions.ToHaveTextAsync(string! expected, Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
+Xltl.LocatorAssertions.ToHaveTextAsync(System.Text.RegularExpressions.Regex! expected, Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
+Xltl.LocatorAssertions.ToHaveValueAsync(string! expected, Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
+Xltl.LocatorOptions
+Xltl.LocatorOptions.LocatorOptions() -> void
+Xltl.LocatorOptions.LocatorOptions(Xltl.LocatorOptions! original) -> void
+Xltl.LocatorOptions.Timeout.get -> System.TimeSpan?
+Xltl.LocatorOptions.Timeout.init -> void
+Xltl.MappedFolder
+Xltl.MappedFolder.<Clone>$() -> Xltl.MappedFolder!
+Xltl.MappedFolder.Deconstruct(out string! HostPath, out string! SandboxPath, out bool ReadOnly) -> void
+Xltl.MappedFolder.Equals(Xltl.MappedFolder? other) -> bool
+Xltl.MappedFolder.HostPath.get -> string!
+Xltl.MappedFolder.HostPath.init -> void
+Xltl.MappedFolder.MappedFolder(string! HostPath, string! SandboxPath, bool ReadOnly = true) -> void
+Xltl.MappedFolder.ReadOnly.get -> bool
+Xltl.MappedFolder.ReadOnly.init -> void
+Xltl.MappedFolder.SandboxPath.get -> string!
+Xltl.MappedFolder.SandboxPath.init -> void
+Xltl.RunResult
+Xltl.RunResult.<Clone>$() -> Xltl.RunResult!
+Xltl.RunResult.Deconstruct(out int ExitCode, out string! StandardOutput, out string! StandardError, out bool TimedOut) -> void
+Xltl.RunResult.Equals(Xltl.RunResult? other) -> bool
+Xltl.RunResult.ExitCode.get -> int
+Xltl.RunResult.ExitCode.init -> void
+Xltl.RunResult.RunResult(int ExitCode, string! StandardOutput, string! StandardError, bool TimedOut) -> void
+Xltl.RunResult.StandardError.get -> string!
+Xltl.RunResult.StandardError.init -> void
+Xltl.RunResult.StandardOutput.get -> string!
+Xltl.RunResult.StandardOutput.init -> void
+Xltl.RunResult.TimedOut.get -> bool
+Xltl.RunResult.TimedOut.init -> void
+Xltl.SandboxException
+Xltl.SandboxException.SandboxException(string! message, System.Exception? innerException = null) -> void
+Xltl.SandboxFiles
+Xltl.SandboxFiles.ReadAllBytesAsync(string! guestPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
+Xltl.SandboxFiles.ReadAllTextAsync(string! guestPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Xltl.SandboxFiles.WriteAllBytesAsync(string! guestPath, byte[]! content, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.SandboxFiles.WriteAllTextAsync(string! guestPath, string! content, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.SandboxOptIn
+Xltl.SandboxOptions
+Xltl.SandboxOptions.AgentPath.get -> string?
+Xltl.SandboxOptions.AgentPath.set -> void
+Xltl.SandboxOptions.AgentPort.get -> int
+Xltl.SandboxOptions.AgentPort.set -> void
+Xltl.SandboxOptions.AgentTray.get -> bool
+Xltl.SandboxOptions.AgentTray.set -> void
+Xltl.SandboxOptions.ArtifactsPath.get -> string?
+Xltl.SandboxOptions.ArtifactsPath.set -> void
+Xltl.SandboxOptions.ClipboardRedirection.get -> bool
+Xltl.SandboxOptions.ClipboardRedirection.set -> void
+Xltl.SandboxOptions.DefaultTimeout.get -> System.TimeSpan
+Xltl.SandboxOptions.DefaultTimeout.set -> void
+Xltl.SandboxOptions.MappedFolders.get -> System.Collections.Generic.List<Xltl.MappedFolder!>!
+Xltl.SandboxOptions.MemoryMb.get -> int?
+Xltl.SandboxOptions.MemoryMb.set -> void
+Xltl.SandboxOptions.Networking.get -> bool
+Xltl.SandboxOptions.Networking.set -> void
+Xltl.SandboxOptions.SandboxOptions() -> void
+Xltl.SandboxOptions.Setup.get -> System.Func<Xltl.WindowsSandbox!, System.Threading.Tasks.Task!>?
+Xltl.SandboxOptions.Setup.set -> void
+Xltl.SandboxOptions.StartTimeout.get -> System.TimeSpan
+Xltl.SandboxOptions.StartTimeout.set -> void
+Xltl.SandboxOptions.Trace.get -> Xltl.TraceMode
+Xltl.SandboxOptions.Trace.set -> void
+Xltl.SandboxOptions.VGpu.get -> bool
+Xltl.SandboxOptions.VGpu.set -> void
+Xltl.StrictModeViolationException
+Xltl.StrictModeViolationException.Matches.get -> System.Collections.Generic.IReadOnlyList<Xltl.ElementInfo!>!
+Xltl.ToggleState
+Xltl.ToggleState.Indeterminate = 2 -> Xltl.ToggleState
+Xltl.ToggleState.Off = 0 -> Xltl.ToggleState
+Xltl.ToggleState.On = 1 -> Xltl.ToggleState
+Xltl.ToggleState.Unsupported = -1 -> Xltl.ToggleState
+Xltl.TraceMode
+Xltl.TraceMode.Off = 0 -> Xltl.TraceMode
+Xltl.TraceMode.On = 1 -> Xltl.TraceMode
+Xltl.TraceMode.RetainOnFailure = 2 -> Xltl.TraceMode
+Xltl.Tracing
+Xltl.Tracing.Discard() -> void
+Xltl.Tracing.Group(string! title) -> System.IDisposable!
+Xltl.Tracing.IsRecording.get -> bool
+Xltl.Tracing.Screenshots.get -> bool
+Xltl.Tracing.Screenshots.set -> void
+Xltl.Tracing.Start(string? title = null) -> void
+Xltl.Tracing.StopAsync(string! zipPath, string? error = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Xltl.WindowsSandbox
+Xltl.WindowsSandbox.AgentInfo.get -> Xltl.AgentInfo!
+Xltl.WindowsSandbox.ArtifactsDirectory.get -> string!
+Xltl.WindowsSandbox.Desktop.get -> Xltl.Locator!
+Xltl.WindowsSandbox.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Xltl.WindowsSandbox.Files.get -> Xltl.SandboxFiles!
+Xltl.WindowsSandbox.Id.get -> string!
+Xltl.WindowsSandbox.LaunchAsync(string! fileName, string! arguments = "", string! workingDirectory = "", System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.App!>!
+Xltl.WindowsSandbox.Options.get -> Xltl.SandboxOptions!
+Xltl.WindowsSandbox.ResetAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.WindowsSandbox.RunAsync(string! fileName, string! arguments = "", string! workingDirectory = "", System.TimeSpan? timeout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.RunResult!>!
+Xltl.WindowsSandbox.ScreenshotAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<byte[]!>!
+Xltl.WindowsSandbox.Tracing.get -> Xltl.Tracing!
+Xltl.XltlAssertionException
+Xltl.XltlException
+Xltl.XltlException.XltlException(string! message, System.Exception? innerException = null) -> void
+Xltl.XltlTimeoutException
+~override Xltl.ElementBounds.Equals(object obj) -> bool
+~override Xltl.ElementBounds.ToString() -> string

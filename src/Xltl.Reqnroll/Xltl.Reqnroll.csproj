@@ -7,7 +7,6 @@
     <Description>Reqnroll (Gherkin) hooks for xltl: one Windows Sandbox per test run, a trace group per step, failure screenshot + trace, reset between scenarios.</Description>
     <PackageTags>$(PackageTags);reqnroll;gherkin;bdd</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Xltl\Xltl.csproj" />
