@@ -2,6 +2,9 @@
   <PropertyGroup>
     <!-- Override with -p:XltlTfm=net10.0 to build on machines without the .NET 11 SDK. -->
     <XltlTfm Condition="'$(XltlTfm)' == ''">net11.0</XltlTfm>
+    <!-- Packaged libraries (and their unit tests) also target the current LTS, so .NET 10 projects can use them. -->
+    <XltlLibraryTfms Condition="'$(XltlLibraryTfms)' == '' and '$(XltlTfm)' == 'net11.0'">net10.0;net11.0</XltlLibraryTfms>
+    <XltlLibraryTfms Condition="'$(XltlLibraryTfms)' == ''">$(XltlTfm)</XltlLibraryTfms>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -17,11 +20,30 @@
     <IsPackable Condition="'$(IsPackable)' == ''">false</IsPackable>
     <PackageTags>windows-sandbox;ui-testing;uia;flaui;wpf;winforms;e2e;xunit;playwright</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <Copyright>Copyright (c) xltl contributors</Copyright>
+    <PackageReleaseNotes>https://github.com/josuave/xltl/releases</PackageReleaseNotes>
+    <!-- Checks that every target framework in a package exposes the same API. -->
+    <EnablePackageValidation>true</EnablePackageValidation>
     <!-- GitHub Packages has no symbol server: ship the .pdb inside the .nupkg instead of a .snupkg. -->
     <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
+  <!--
+    Packaged libraries track their public API in PublicAPI.Shipped.txt / PublicAPI.Unshipped.txt,
+    so any change to it shows up in review. New or changed API fails the build until it is listed in Unshipped.
+  -->
+  <PropertyGroup>
+    <!-- Overloads that differ by type and share optional options (ToHaveTextAsync(string/Regex, options)) are intended. -->
+    <NoWarn>$(NoWarn);RS0026;RS0027</NoWarn>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
     <None Include="$(MSBuildThisFileDirectory)docs\nuget-readme.md" Pack="true" PackagePath="README.md" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)docs\icon.png" Pack="true" PackagePath="icon.png" Visible="false" />
   </ItemGroup>
 </Project>

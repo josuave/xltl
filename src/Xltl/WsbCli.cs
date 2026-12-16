@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace Xltl;
 
 /// <summary>Lifecycle operations on Windows Sandbox. Abstracted so tests can fake it.</summary>
-public interface ISandboxBackend
+internal interface ISandboxBackend
 {
     Task StartAsync(string id, string configXml, CancellationToken ct);
     Task ConnectAsync(string id, CancellationToken ct);
@@ -14,7 +14,7 @@ public interface ISandboxBackend
 }
 
 /// <summary>Wraps the wsb.exe CLI (Windows 11 24H2+, Store version of Windows Sandbox).</summary>
-public sealed partial class WsbCli(string executable = "wsb.exe") : ISandboxBackend
+internal sealed partial class WsbCli(string executable = "wsb.exe") : ISandboxBackend
 {
     /// <summary>The Windows build that ships the wsb CLI (Windows 11 24H2).</summary>
     public const int MinimumBuild = 26100;
@@ -129,4 +129,3 @@ public sealed partial class WsbCli(string executable = "wsb.exe") : ISandboxBack
     }
 }
 
-public sealed class SandboxException(string message, Exception? inner = null) : Exception(message, inner);

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A tiny WPF app for the sample tests in ../NotesApp.Tests. Published self-contained: the sandbox has no .NET runtime. -->
+  <PropertyGroup>
+    <TargetFramework>$(XltlTfm)-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+</Project>

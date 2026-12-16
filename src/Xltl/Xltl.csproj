@@ -1,16 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>$(XltlTfm)</TargetFramework>
+    <TargetFrameworks>$(XltlLibraryTfms)</TargetFrameworks>
     <RootNamespace>Xltl</RootNamespace>
     <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <!-- Ship XML docs for what is documented; don't fail the build on the rest yet. -->
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <PackageId>Xltl</PackageId>
     <Description>Playwright-style UI testing for Windows apps running inside Windows Sandbox.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Xltl.Protocol\Xltl.Protocol.csproj" />
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Net.Client" />
+    <PackageReference Include="Grpc.Tools" PrivateAssets="all" />
+    <!-- The wire contract is an implementation detail: generated types are internal. -->
+    <Protobuf Include="..\Protocol\xltl.proto" Link="Protocol\xltl.proto" GrpcServices="Client" Access="Internal" />
   </ItemGroup>
   <!--
     The package carries the published agent (self-contained win-x64) under tools/xltl-agent/.
@@ -24,7 +26,8 @@
   <ItemGroup>
     <None Include="buildTransitive\Xltl.targets" Pack="true" PackagePath="buildTransitive\" />
   </ItemGroup>
-  <Target Name="XltlPackAgent">
+  <!-- The agent is the same for every target framework: publish and pack it once. -->
+  <Target Name="XltlPackAgent" Condition="'$(TargetFramework)' == '$(XltlTfm)'">
     <MSBuild Projects="..\Xltl.Agent\Xltl.Agent.csproj" Targets="Restore"
              Properties="Configuration=$(Configuration);XltlAgentRestore=true" RemoveProperties="TargetFramework;RuntimeIdentifier" />
     <MSBuild Projects="..\Xltl.Agent\Xltl.Agent.csproj" Targets="Publish"

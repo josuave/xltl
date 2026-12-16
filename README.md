@@ -1,6 +1,12 @@
 # xltl
 
+[![CI](https://github.com/josuave/xltl/actions/workflows/ci.yml/badge.svg)](https://github.com/josuave/xltl/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 Playwright-style UI testing for Windows apps, run inside a disposable **Windows Sandbox**.
+
+Every run starts from a clean Windows image, so tests can install, configure and break things without touching your machine.
+Locators auto-wait, assertions retry, and failures leave a screenshot and a step-by-step trace.
 
 ```csharp
 [assembly: AssemblyFixture(typeof(SandboxFixture))]
@@ -22,7 +28,14 @@ public class CharMapTests(SandboxFixture fixture) : SandboxTest(fixture)
 
 ## Install
 
-Packages (`Xltl.Xunit`, `Xltl.Reqnroll`, `Xltl`, `Xltl.Protocol`) are on this repo's private GitHub Packages feed. See [Getting started](docs/getting-started.md) for the feed, a test project and a first test.
+| Package | Use it for |
+| --- | --- |
+| `Xltl.Xunit` | xUnit v3 tests. Start here. |
+| `Xltl.Reqnroll` | Gherkin `.feature` files with [Reqnroll](https://reqnroll.net). |
+| `Xltl` | The core API on its own, for another test framework. Both packages above include it. |
+
+The packages are on [GitHub Packages](https://github.com/josuave?tab=packages&repo_name=xltl) for now, which needs a GitHub token even for public packages.
+[Getting started](docs/getting-started.md) covers the feed, a test project and a first test, and [examples/notes](examples/notes) is a complete small sample.
 
 ## How it works
 
@@ -59,7 +72,7 @@ await Sandbox.Tracing.StopAsync("checkout.trace.zip");
 ## Requirements
 
 - Windows 11 24H2+ (Pro/Enterprise/Education) with Windows Sandbox enabled and updated from the Store (`wsb` on PATH).
-- .NET 11 SDK.
+- A test project targeting .NET 10 or later (the packages target `net10.0` and `net11.0`). Building this repo needs the .NET 11 SDK.
 - For real input and screenshots: an unlocked session and a visible (not minimized) sandbox window.
 - The sandbox image has no Notepad or other Store apps. Install the app under test in `SandboxOptions.Setup` or map it in.
 
@@ -67,7 +80,7 @@ await Sandbox.Tracing.StopAsync("checkout.trace.zip");
 
 | Path | What |
 | --- | --- |
-| `src/Xltl.Protocol` | gRPC contract (`xltl.proto`) |
+| `src/Protocol` | gRPC contract between host and agent (`xltl.proto`, internal) |
 | `src/Xltl` | Host API: `WindowsSandbox`, `App`, `Locator`, `Assertions` |
 | `src/Xltl.Agent` | In-sandbox agent (self-contained win-x64 exe) |
 | `src/Xltl.Xunit` | xUnit v3 fixtures |
@@ -76,6 +89,7 @@ await Sandbox.Tracing.StopAsync("checkout.trace.zip");
 | `tests/Xltl.Reqnroll.Tests` | Reqnroll lifecycle tests over a fake sandbox (run anywhere) |
 | `tests/Xltl.E2E` | Sandbox tests (`XLTL_E2E=1`, Windows only) |
 | `docs/` | [Getting started](docs/getting-started.md), package README |
+| `examples/notes` | The smallest complete sample: a tiny WPF app and its tests. Start here. |
 | `examples/cairoshell` | Tests for the [Cairo Desktop](https://github.com/cairoshell/cairoshell) shell: menu bar, taskbar, first run |
 | `examples/cairoshell-gherkin` | Some of the same Cairo tests as Gherkin scenarios |
 
@@ -103,10 +117,15 @@ CI runs only the build and unit tests on GitHub-hosted runners, which can't run 
 ```
 $env:XLTL_E2E=1
 dotnet test --project tests/Xltl.E2E
+dotnet test --project examples/notes/NotesApp.Tests
 ./examples/cairoshell/build-cairo.ps1
 dotnet test --project examples/cairoshell
 dotnet test --project examples/cairoshell-gherkin
 ```
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Status
 

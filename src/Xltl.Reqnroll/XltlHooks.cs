@@ -11,7 +11,7 @@ public static class XltlReqnroll
     internal static Func<Task<WindowsSandbox>>? LaunchOverride { get; private set; }
 
     /// <summary>
-    /// Registers how to launch the shared sandbox. Call from a
+    /// Registers how to start the shared sandbox. Call from a
     /// <c>[BeforeTestRun]</c> hook with any <c>Order</c> below <see cref="XltlHooks.LateOrder"/>
     /// (the default order qualifies), or prefer
     /// <see cref="XltlSandboxAttribute"/> and skip this entirely.
@@ -61,6 +61,7 @@ public sealed class XltlHooks(IObjectContainer container, ScenarioContext scenar
                 "xltl sandbox is not running. Name a factory with [assembly: XltlSandbox(typeof(...))] " +
                 "and list \"Xltl.Reqnroll\" in reqnroll.json bindingAssemblies."));
 
+    /// <summary>Starts the shared sandbox before the first scenario.</summary>
     [BeforeTestRun(Order = LateOrder)]
     public static async Task StartSandboxAsync()
     {
@@ -75,7 +76,7 @@ public sealed class XltlHooks(IObjectContainer container, ScenarioContext scenar
             var factory = CreateFactory();
             // An opted-out run (SkipReason set) boots nothing; every scenario skips in BeforeScenario.
             _skipReason = factory.SkipReason;
-            if (_skipReason is null) _sandbox = await factory.LaunchAsync();
+            if (_skipReason is null) _sandbox = await factory.StartAsync();
         }
         catch (Exception e)
         {
@@ -85,6 +86,7 @@ public sealed class XltlHooks(IObjectContainer container, ScenarioContext scenar
         }
     }
 
+    /// <summary>Stops the shared sandbox after the last scenario.</summary>
     [AfterTestRun(Order = LateOrder)]
     public static async Task StopSandboxAsync()
     {
@@ -95,6 +97,7 @@ public sealed class XltlHooks(IObjectContainer container, ScenarioContext scenar
         if (sandbox is not null) await sandbox.DisposeAsync();
     }
 
+    /// <summary>Registers <see cref="XltlContext"/> and the sandbox for injection and starts the scenario trace.</summary>
     [BeforeScenario(Order = EarlyOrder)]
     public void BeforeScenario()
     {
@@ -107,6 +110,7 @@ public sealed class XltlHooks(IObjectContainer container, ScenarioContext scenar
             Sandbox.Tracing.Start($"{feature.FeatureInfo.Title}: {scenario.ScenarioInfo.Title}");
     }
 
+    /// <summary>Opens a trace group for the step.</summary>
     [BeforeStep(Order = EarlyOrder)]
     public void BeforeStep()
     {
@@ -115,12 +119,14 @@ public sealed class XltlHooks(IObjectContainer container, ScenarioContext scenar
         _stepGroups.Push(Sandbox.Tracing.Group($"{step.StepDefinitionType} {step.Text}"));
     }
 
+    /// <summary>Closes the step's trace group.</summary>
     [AfterStep(Order = LateOrder)]
     public void AfterStep()
     {
         if (_stepGroups.TryPop(out var group)) group.Dispose();
     }
 
+    /// <summary>Saves the trace and a failure screenshot, then resets the sandbox.</summary>
     [AfterScenario(Order = LateOrder)]
     public async Task AfterScenarioAsync()
     {

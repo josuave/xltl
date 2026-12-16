@@ -10,8 +10,8 @@
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Xltl.Protocol\Xltl.Protocol.csproj" />
     <PackageReference Include="Grpc.AspNetCore" />
+    <Protobuf Include="..\Protocol\xltl.proto" Link="Protocol\xltl.proto" GrpcServices="Server" />
     <PackageReference Include="FlaUI.UIA3" />
   </ItemGroup>
 </Project>

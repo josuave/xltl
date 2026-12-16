@@ -1,6 +1,5 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/Xltl.Protocol/Xltl.Protocol.csproj" />
     <Project Path="src/Xltl/Xltl.csproj" />
     <Project Path="src/Xltl.Agent/Xltl.Agent.csproj" />
     <Project Path="src/Xltl.Xunit/Xltl.Xunit.csproj" />
@@ -12,6 +11,8 @@
     <Project Path="tests/Xltl.Reqnroll.Tests/Xltl.Reqnroll.Tests.csproj" />
   </Folder>
   <Folder Name="/examples/">
+    <Project Path="examples/notes/NotesApp/NotesApp.csproj" />
+    <Project Path="examples/notes/NotesApp.Tests/NotesApp.Tests.csproj" />
     <Project Path="examples/cairoshell/CairoShell.Tests.csproj" />
     <Project Path="examples/cairoshell-gherkin/CairoShell.Gherkin.Tests.csproj" />
   </Folder>

@@ -1,18 +1,19 @@
 # Getting started
 
 Write a test project that drives your Windows app inside Windows Sandbox.
+For a complete working version of everything below, see [examples/notes](../examples/notes).
 
 ## 1. Machine
 
 - Windows 11 24H2 or later, Pro, Enterprise or Education.
 - Windows Sandbox enabled (`Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM`, then reboot) and updated from the Store, so `wsb` is on PATH. Check with `wsb --version`.
-- .NET 11 SDK.
+- .NET 10 or later. The packages target `net10.0` and `net11.0`; the examples below use `net11.0`.
 - Only one sandbox can run per machine, so tests on one machine run one after another.
 - Real input and screenshots need an unlocked session and a visible, not minimized, sandbox window. On a CI runner, use an interactive (auto-logon) session, not a service.
 
 ## 2. Package feed
 
-The packages are on the private GitHub Packages feed of `josuave`. You need a GitHub token with `read:packages`:
+The packages are on the GitHub Packages feed of `josuave`. GitHub Packages needs a token for NuGet even when the package is public, so you need a GitHub token with `read:packages`:
 
 - Locally: a [classic personal access token](https://github.com/settings/tokens/new?scopes=read:packages) with `read:packages`.
 - In GitHub Actions: `secrets.GITHUB_TOKEN` works once the package grants your repository access (package page > Package settings > Manage Actions access).
@@ -176,11 +177,11 @@ using Xltl.Reqnroll;
 
 public sealed class MyAppSandbox : IXltlSandboxFactory
 {
-    public Task<WindowsSandbox> LaunchAsync(CancellationToken ct = default)
+    public Task<WindowsSandbox> StartAsync(CancellationToken cancellationToken = default)
     {
         var options = new SandboxOptions();
         options.MappedFolders.Add(new MappedFolder(@"C:\src\MyApp\bin\Release\publish", @"C:\MyApp"));
-        return WindowsSandbox.LaunchAsync(options, ct);
+        return WindowsSandbox.StartAsync(options, cancellationToken);
     }
 }
 
@@ -209,4 +210,4 @@ public sealed class NoteSteps(XltlContext context)
 
 ## Releasing xltl (maintainers)
 
-Push a tag `vX.Y.Z` (for example `v0.1.0-alpha.1`). The [Packages workflow](../.github/workflows/packages.yml) packs `Xltl`, `Xltl.Xunit`, `Xltl.Reqnroll` and `Xltl.Protocol` at that version and pushes them to GitHub Packages with the workflow's `GITHUB_TOKEN`. A manual run pushes `0.0.0-ci.<run>` for trying a branch. Pull requests that touch packaging only pack.
+Push a tag `vX.Y.Z` (for example `v0.1.0-alpha.1`). The [Packages workflow](../.github/workflows/packages.yml) packs `Xltl`, `Xltl.Xunit` and `Xltl.Reqnroll` at that version and pushes them to GitHub Packages with the workflow's `GITHUB_TOKEN`. A manual run pushes `0.0.0-ci.<run>` for trying a branch. Pull requests that touch packaging only pack.

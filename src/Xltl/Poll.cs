@@ -45,4 +45,3 @@ internal static class Poll
     }
 }
 
-public sealed class XltlTimeoutException(string message) : TimeoutException(message);

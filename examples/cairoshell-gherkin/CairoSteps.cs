@@ -16,8 +16,8 @@ namespace CairoShell.Gherkin.Tests;
 [SupportedOSPlatform("windows")]
 public sealed class CairoSandboxFactory : IXltlSandboxFactory
 {
-    public Task<WindowsSandbox> LaunchAsync(CancellationToken ct = default) =>
-        WindowsSandbox.LaunchAsync(Cairo.CreateOptions(), ct);
+    public Task<WindowsSandbox> StartAsync(CancellationToken cancellationToken = default) =>
+        WindowsSandbox.StartAsync(Cairo.CreateOptions(), cancellationToken);
 
     /// <summary>Opt in with XLTL_E2E=1, like the other sandbox tests.</summary>
     public string? SkipReason => SandboxOptIn.SkipReason;

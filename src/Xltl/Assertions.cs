@@ -5,9 +5,14 @@ namespace Xltl;
 /// <summary>Retrying assertions. <c>using static Xltl.Assertions;</c> then <c>await Expect(locator).ToBeVisibleAsync();</c></summary>
 public static class Assertions
 {
+    /// <summary>Starts a retrying assertion on <paramref name="locator"/>.</summary>
     public static LocatorAssertions Expect(Locator locator) => new(locator, negate: false);
 }
 
+/// <summary>
+/// Assertions that retry until they hold or the timeout passes (default <see cref="Locator.DefaultTimeout"/>).
+/// Each throws <see cref="XltlAssertionException"/> on timeout.
+/// </summary>
 public sealed class LocatorAssertions
 {
     private readonly Locator _locator;
@@ -19,52 +24,60 @@ public sealed class LocatorAssertions
         _negate = negate;
     }
 
+    /// <summary>Negates the next assertion: <c>Expect(x).Not.ToBeVisibleAsync()</c>.</summary>
     public LocatorAssertions Not => new(_locator, !_negate);
 
-    public Task ToBeVisibleAsync(AssertOptions? o = null) =>
+    /// <summary>Exactly one element matches and it is on screen.</summary>
+    public Task ToBeVisibleAsync(AssertOptions? options = null) =>
         CheckAsync("be visible", async ct =>
         {
             var el = await QueryOne(ct);
             return (el is { IsOffscreen: false }, el is null ? "no element matches" : el.IsOffscreen ? "element is offscreen" : "element is visible");
-        }, o);
+        }, options);
 
-    public Task ToBeEnabledAsync(AssertOptions? o = null) =>
+    /// <summary>Exactly one element matches and it is enabled.</summary>
+    public Task ToBeEnabledAsync(AssertOptions? options = null) =>
         CheckAsync("be enabled", async ct =>
         {
             var els = await QueryOne(ct);
             return (els?.IsEnabled == true, els is null ? "no element" : null);
-        }, o);
+        }, options);
 
-    public Task ToBeCheckedAsync(AssertOptions? o = null) =>
-        CheckAsync("be checked", async ct => ((await QueryOne(ct))?.ToggleState == 1, null), o);
+    /// <summary>Exactly one element matches and its toggle state is on.</summary>
+    public Task ToBeCheckedAsync(AssertOptions? options = null) =>
+        CheckAsync("be checked", async ct => ((await QueryOne(ct))?.ToggleState == (int)ToggleState.On, null), options);
 
-    public Task ToHaveTextAsync(string expected, AssertOptions? o = null) =>
-        ToHaveTextAsync(new Regex($"^{Regex.Escape(expected)}$"), o, $"have text \"{expected}\"");
+    /// <summary>The element's text (or Name) equals <paramref name="expected"/>.</summary>
+    public Task ToHaveTextAsync(string expected, AssertOptions? options = null) =>
+        ToHaveTextAsync(new Regex($"^{Regex.Escape(expected)}$"), options, $"have text \"{expected}\"");
 
-    public Task ToHaveTextAsync(Regex expected, AssertOptions? o = null) =>
-        ToHaveTextAsync(expected, o, $"have text matching /{expected}/");
+    /// <summary>The element's text (or Name) matches <paramref name="expected"/>.</summary>
+    public Task ToHaveTextAsync(Regex expected, AssertOptions? options = null) =>
+        ToHaveTextAsync(expected, options, $"have text matching /{expected}/");
 
-    private Task ToHaveTextAsync(Regex expected, AssertOptions? o, string what) =>
+    private Task ToHaveTextAsync(Regex expected, AssertOptions? options, string what) =>
         CheckAsync(what, async ct =>
         {
             var el = await QueryOne(ct);
             var text = el is null ? null : (el.Text.Length > 0 ? el.Text : el.Name);
             return (text is not null && expected.IsMatch(text), $"actual \"{text}\"");
-        }, o);
+        }, options);
 
-    public Task ToHaveValueAsync(string expected, AssertOptions? o = null) =>
+    /// <summary>The element's Value pattern value equals <paramref name="expected"/>.</summary>
+    public Task ToHaveValueAsync(string expected, AssertOptions? options = null) =>
         CheckAsync($"have value \"{expected}\"", async ct =>
         {
             var el = await QueryOne(ct);
             return (el?.Value == expected, $"actual \"{el?.Value}\"");
-        }, o);
+        }, options);
 
-    public Task ToHaveCountAsync(int expected, AssertOptions? o = null) =>
+    /// <summary>Exactly <paramref name="expected"/> elements match.</summary>
+    public Task ToHaveCountAsync(int expected, AssertOptions? options = null) =>
         CheckAsync($"have count {expected}", async ct =>
         {
             var n = await _locator.CountAsync(ct);
             return (n == expected, $"actual {n}");
-        }, o);
+        }, options);
 
     private Task<Protocol.ElementInfo?> QueryOne(CancellationToken ct) => _locator.QuerySingleAsync(ct);
 
@@ -86,9 +99,10 @@ public sealed class LocatorAssertions
     }
 }
 
+/// <summary>Options for <c>Expect(...)</c> assertions.</summary>
 public sealed record AssertOptions
 {
+    /// <summary>How long to retry. Defaults to <see cref="Locator.DefaultTimeout"/>.</summary>
     public TimeSpan? Timeout { get; init; }
 }
 
-public sealed class XltlAssertionException(string message) : Exception(message);

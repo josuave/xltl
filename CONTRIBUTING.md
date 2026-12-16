@@ -1,0 +1,44 @@
+# Contributing to xltl
+
+Thanks for helping. Bug reports, fixes, docs and new locator or assertion ideas are all welcome.
+
+## Before you start
+
+- For a bug, open an issue with the xltl version, Windows build (`winver`), the test code, and the trace zip or failure screenshot from `artifacts/` if you have one.
+- For a new feature or API change, open an issue first so we can agree on the shape. The public API is tracked (see below), so changes to it get a closer look.
+- Security problems: see [SECURITY.md](SECURITY.md). Please don't open a public issue.
+
+## Build and test
+
+You need the .NET 11 SDK. Everything except the sandbox tests builds and runs on Windows, Linux or macOS.
+
+```
+dotnet build xltl.slnx
+dotnet test --solution xltl.slnx
+```
+
+Sandbox tests skip unless `XLTL_E2E=1`. CI runs on GitHub-hosted runners, which can't run Windows Sandbox, so if your change touches the agent, locators, actions or the sandbox lifecycle, run them on a Sandbox-capable machine (Windows 11 24H2+ Pro/Enterprise/Education, see [Getting started](docs/getting-started.md#1-machine)) and say so in the PR:
+
+```
+$env:XLTL_E2E=1
+dotnet test --project tests/Xltl.E2E
+dotnet test --project examples/notes/NotesApp.Tests
+```
+
+Only one sandbox can run per machine. Close any other sandbox first.
+
+## Public API
+
+`Xltl`, `Xltl.Xunit` and `Xltl.Reqnroll` list their public API in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`. Adding or changing a public member fails the build (RS0016/RS0017) until the file is updated. To update it:
+
+```
+dotnet format analyzers src/Xltl/Xltl.csproj --diagnostics RS0016 --severity warn
+```
+
+Every public member needs an XML doc comment (the build fails without one). Keep the gRPC contract (`src/Protocol/xltl.proto`) and its generated types internal: the public API uses xltl's own types.
+
+## Pull requests
+
+- Keep each PR to one change, with tests. Unit tests use the fakes in `tests/Xltl.Tests` and run without a sandbox.
+- Match the existing style. The build treats warnings as errors.
+- By contributing, you agree that your contribution is licensed under the [Apache License 2.0](LICENSE).

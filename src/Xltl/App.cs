@@ -17,6 +17,7 @@ public sealed class App
         _tracing = tracing;
     }
 
+    /// <summary>The process id inside the sandbox.</summary>
     public int ProcessId { get; }
 
     /// <summary>The process's top-level window (strict: fails if the app has several).</summary>

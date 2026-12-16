@@ -5,7 +5,7 @@ using Xltl.Protocol;
 
 namespace Xltl;
 
-public sealed class GrpcAgentConnection : IAgentConnection
+internal sealed class GrpcAgentConnection : IAgentConnection
 {
     /// <summary>Metadata key carrying the per-sandbox token. Must match the agent's check.</summary>
     public const string TokenHeader = "x-xltl-token";
@@ -34,35 +34,42 @@ public sealed class GrpcAgentConnection : IAgentConnection
     /// <summary>Upper bound for Hello, which is retried while the sandbox boots.</summary>
     public TimeSpan HelloTimeout { get; init; } = TimeSpan.FromSeconds(5);
 
+    /// <summary>Runs a call, turning gRPC failures into <see cref="AgentException"/> so callers never see Grpc types.</summary>
+    private static async Task<T> Invoke<T>(Func<Task<T>> call)
+    {
+        try { return await call(); }
+        catch (RpcException e) { throw new AgentException(e.StatusCode, $"Agent call failed ({e.StatusCode}): {e.Status.Detail}", e); }
+    }
+
     private CallOptions Call(CancellationToken ct, TimeSpan? timeout = null) =>
         new(_headers, DateTime.UtcNow + (timeout ?? CallTimeout), ct);
 
     public async Task<HelloReply> HelloAsync(CancellationToken ct = default) =>
-        await _client.HelloAsync(new HelloRequest { HostVersion = HostVersion.Current }, Call(ct, HelloTimeout));
+        await Invoke(async () => await _client.HelloAsync(new HelloRequest { HostVersion = HostVersion.Current }, Call(ct, HelloTimeout)));
 
     public async Task<RunReply> RunAsync(RunRequest request, CancellationToken ct = default) =>
-        await _client.RunAsync(request, Call(ct, TimeSpan.FromMilliseconds(request.TimeoutMs > 0 ? request.TimeoutMs : 300_000) + TimeSpan.FromSeconds(30)));
+        await Invoke(async () => await _client.RunAsync(request, Call(ct, TimeSpan.FromMilliseconds(request.TimeoutMs > 0 ? request.TimeoutMs : 300_000) + TimeSpan.FromSeconds(30))));
 
     public async Task<LaunchReply> LaunchAsync(LaunchRequest request, CancellationToken ct = default) =>
-        await _client.LaunchAsync(request, Call(ct));
+        await Invoke(async () => await _client.LaunchAsync(request, Call(ct)));
 
     public async Task<ResetReply> ResetAsync(CancellationToken ct = default) =>
-        await _client.ResetAsync(new ResetRequest(), Call(ct));
+        await Invoke(async () => await _client.ResetAsync(new ResetRequest(), Call(ct)));
 
-    public async Task<IReadOnlyList<ElementInfo>> QueryAsync(Selector selector, int maxResults, CancellationToken ct = default) =>
-        (await _client.QueryAsync(new QueryRequest { Selector = selector, MaxResults = maxResults }, Call(ct))).Elements;
+    public async Task<IReadOnlyList<Protocol.ElementInfo>> QueryAsync(Selector selector, int maxResults, CancellationToken ct = default) =>
+        (await Invoke(async () => await _client.QueryAsync(new QueryRequest { Selector = selector, MaxResults = maxResults }, Call(ct)))).Elements;
 
     public async Task<ActReply> ActAsync(ActRequest request, CancellationToken ct = default) =>
-        await _client.ActAsync(request, Call(ct));
+        await Invoke(async () => await _client.ActAsync(request, Call(ct)));
 
     public async Task<byte[]> ScreenshotAsync(Selector? selector, CancellationToken ct = default) =>
-        (await _client.ScreenshotAsync(new ScreenshotRequest { Selector = selector }, Call(ct))).Png.ToByteArray();
+        (await Invoke(async () => await _client.ScreenshotAsync(new ScreenshotRequest { Selector = selector }, Call(ct)))).Png.ToByteArray();
 
     public async Task<byte[]> ReadFileAsync(string path, CancellationToken ct = default) =>
-        (await _client.ReadFileAsync(new ReadFileRequest { Path = path }, Call(ct))).Content.ToByteArray();
+        (await Invoke(async () => await _client.ReadFileAsync(new ReadFileRequest { Path = path }, Call(ct)))).Content.ToByteArray();
 
     public async Task WriteFileAsync(string path, byte[] content, CancellationToken ct = default) =>
-        await _client.WriteFileAsync(new WriteFileRequest { Path = path, Content = ByteString.CopyFrom(content) }, Call(ct));
+        await Invoke(async () => await _client.WriteFileAsync(new WriteFileRequest { Path = path, Content = ByteString.CopyFrom(content) }, Call(ct)));
 
     public ValueTask DisposeAsync()
     {

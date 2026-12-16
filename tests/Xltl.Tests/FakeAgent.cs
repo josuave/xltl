@@ -2,6 +2,8 @@ using Xltl.Protocol;
 
 namespace Xltl.Tests;
 
+using ElementInfo = Xltl.Protocol.ElementInfo;
+
 /// <summary>Scriptable agent: each Query returns the next queued result (the last one repeats).</summary>
 internal sealed class FakeAgent : IAgentConnection
 {
@@ -41,8 +43,8 @@ internal sealed class FakeAgent : IAgentConnection
     {
         Actions.Add(request);
         return ActDetaches-- > 0
-            ? Task.FromException<ActReply>(new Grpc.Core.RpcException(new Grpc.Core.Status(
-                Grpc.Core.StatusCode.FailedPrecondition, "Selector matched 0 elements; actions need exactly one.")))
+            ? Task.FromException<ActReply>(new AgentException(
+                Grpc.Core.StatusCode.FailedPrecondition, "Selector matched 0 elements; actions need exactly one."))
             : Task.FromResult(new ActReply());
     }
 

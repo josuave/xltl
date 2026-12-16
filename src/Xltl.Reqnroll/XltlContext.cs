@@ -8,7 +8,8 @@ namespace Xltl.Reqnroll;
 /// </summary>
 public interface IXltlSandboxFactory
 {
-    Task<WindowsSandbox> LaunchAsync(CancellationToken ct = default);
+    /// <summary>Starts the sandbox, usually with <c>WindowsSandbox.StartAsync(options, cancellationToken)</c>.</summary>
+    Task<WindowsSandbox> StartAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
     /// When non-null, no sandbox is launched and every scenario is skipped with this reason.
@@ -26,6 +27,7 @@ public interface IXltlSandboxFactory
 [AttributeUsage(AttributeTargets.Assembly)]
 public sealed class XltlSandboxAttribute(Type factoryType) : Attribute
 {
+    /// <summary>The <see cref="IXltlSandboxFactory"/> implementation.</summary>
     public Type FactoryType { get; } = factoryType;
 }
 
@@ -36,12 +38,13 @@ public sealed class XltlSandboxAttribute(Type factoryType) : Attribute
 /// </summary>
 public sealed class XltlContext(WindowsSandbox sandbox)
 {
+    /// <summary>The shared sandbox.</summary>
     public WindowsSandbox Sandbox { get; } = sandbox;
 
     /// <summary>The most recently launched app, if any. Cleared when the scenario ends.</summary>
     public App? App { get; set; }
 
     /// <summary>Launches a process in the sandbox and remembers it as <see cref="App"/>.</summary>
-    public async Task<App> LaunchAsync(string fileName, string arguments = "", string workingDirectory = "", CancellationToken ct = default) =>
-        App = await Sandbox.LaunchAsync(fileName, arguments, workingDirectory, ct);
+    public async Task<App> LaunchAsync(string fileName, string arguments = "", string workingDirectory = "", CancellationToken cancellationToken = default) =>
+        App = await Sandbox.LaunchAsync(fileName, arguments, workingDirectory, cancellationToken);
 }
