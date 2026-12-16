@@ -24,13 +24,8 @@ dotnet test --solution xltl.slnx
 
 ## Commits and pull requests
 
-- AI attribution is one commit trailer and nothing else:
-
-  ```
-  Co-authored-by: Claude <noreply@anthropic.com>
-  ```
-
-  (Other tools: their own name and noreply address.) No session or conversation links, no "generated with" lines, nothing in PR titles or descriptions, no tool names in branch names.
+- AI attribution is welcome but keep it short and tasteful: a standard git trailer such as `Co-authored-by: <Tool> <noreply address>` or `Assisted-by: <Tool>`, or one plain line at the end of a PR description. Any AI tool is fine.
+- Don't include links to private sessions, conversations or personal accounts, promotional "generated with" footers, or tool names in branch names.
 - Commit author: the maintainer's GitHub noreply address, not a personal email.
 - Short imperative commit subjects. One change per PR, with tests.
 - `main` is protected: work on a branch and open a PR.
