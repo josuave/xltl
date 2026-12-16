@@ -7,6 +7,7 @@ Thanks for helping. Bug reports, fixes, docs and new locator or assertion ideas 
 - For a bug, open an issue with the xltl version, Windows build (`winver`), the test code, and the trace zip or failure screenshot from `artifacts/` if you have one.
 - For a new feature or API change, open an issue first so we can agree on the shape. The public API is tracked (see below), so changes to it get a closer look.
 - Security problems: see [SECURITY.md](SECURITY.md). Please don't open a public issue.
+- Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Build and test
 
