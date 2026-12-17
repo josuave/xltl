@@ -142,6 +142,30 @@ dotnet test
 
 Artifacts (screenshots, logs) land in `artifacts/<sandbox id>/` under the current directory, or `SandboxOptions.ArtifactsPath`.
 
+## Traces
+
+Every action and assertion can be recorded with its timing, locator, result and before/after screenshots (the target element is outlined on the "before" shot). `SandboxTest` does this per `SandboxOptions.Trace`:
+
+| `Trace` | Writes `artifacts/<sandbox id>/<test>.trace.zip` |
+|---|---|
+| `RetainOnFailure` (default) | only for failed tests |
+| `On` | for every test |
+| `Off` | never (no screenshots taken) |
+
+To view one, extract the zip and open `index.html`, or drop the zip onto any copy of that page. Without the xUnit base class, drive it directly:
+
+```csharp
+Sandbox.Tracing.Start("checkout");
+using (Sandbox.Tracing.Group("Log in")) { /* actions are nested under this step */ }
+await Sandbox.Tracing.StopAsync("checkout.trace.zip");
+```
+
+`Tracing.Screenshots = false` keeps timings and results but skips screenshots. `FillAsync`/`TypeAsync` text is stored in the trace, so don't trace secrets you type.
+
+## Opt-in sandbox suites
+
+To keep sandbox tests from running on machines without Windows Sandbox, override `SkipReason => SkipUnlessOptedIn` in your `SandboxFixture`. No sandbox boots and every `SandboxTest` skips until `XLTL_E2E=1`.
+
 ## Gherkin scenarios (Reqnroll)
 
 Prefer `.feature` files? `Xltl.Reqnroll` gives [Reqnroll](https://reqnroll.net) scenarios the same lifecycle as `SandboxTest`: one sandbox for the run, reset after each scenario, screenshot and trace on failure. Each Gherkin step becomes a group in the trace.
