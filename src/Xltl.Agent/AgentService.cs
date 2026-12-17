@@ -79,4 +79,21 @@ public sealed class AgentService(UiEngine ui, ProcessTracker processes) : Protoc
         await File.WriteAllBytesAsync(r.Path, r.Content.ToByteArray(), context.CancellationToken);
         return new WriteFileReply();
     }
+
+    public override Task<DebuggerStatusReply> DebuggerStatus(DebuggerStatusRequest r, ServerCallContext context)
+    {
+        try
+        {
+            using var p = Process.GetProcessById(r.ProcessId);
+            if (p.HasExited) return Task.FromResult(new DebuggerStatusReply { Exited = true });
+            return Task.FromResult(new DebuggerStatusReply { Attached = CheckRemoteDebuggerPresent(p.Handle, out var attached) && attached });
+        }
+        catch (ArgumentException)
+        {
+            return Task.FromResult(new DebuggerStatusReply { Exited = true });
+        }
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool CheckRemoteDebuggerPresent(IntPtr process, out bool debuggerPresent);
 }

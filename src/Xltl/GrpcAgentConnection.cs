@@ -71,6 +71,9 @@ internal sealed class GrpcAgentConnection : IAgentConnection
     public async Task WriteFileAsync(string path, byte[] content, CancellationToken ct = default) =>
         await Invoke(async () => await _client.WriteFileAsync(new WriteFileRequest { Path = path, Content = ByteString.CopyFrom(content) }, Call(ct)));
 
+    public async Task<DebuggerStatusReply> DebuggerStatusAsync(int processId, CancellationToken ct = default) =>
+        await Invoke(async () => await _client.DebuggerStatusAsync(new DebuggerStatusRequest { ProcessId = processId }, Call(ct)));
+
     public ValueTask DisposeAsync()
     {
         _channel.Dispose();

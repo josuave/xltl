@@ -75,5 +75,10 @@ internal sealed class FakeAgent : IAgentConnection
     }
     public Task<byte[]> ReadFileAsync(string path, CancellationToken ct = default) => Task.FromResult(Array.Empty<byte>());
     public Task WriteFileAsync(string path, byte[] content, CancellationToken ct = default) => Task.CompletedTask;
+    /// <summary>Number of DebuggerStatus calls that report no debugger before reporting one attached.</summary>
+    public int DebuggerAttachesAfter { get; set; } = int.MaxValue;
+    public int DebuggerStatusCalls { get; private set; }
+    public Task<DebuggerStatusReply> DebuggerStatusAsync(int processId, CancellationToken ct = default) =>
+        Task.FromResult(new DebuggerStatusReply { Attached = DebuggerStatusCalls++ >= DebuggerAttachesAfter });
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }

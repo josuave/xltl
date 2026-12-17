@@ -65,4 +65,10 @@ public sealed class SandboxOptions
 
     /// <summary>When the test integrations save a trace zip to <see cref="WindowsSandbox.ArtifactsDirectory"/>. Default <see cref="TraceMode.RetainOnFailure"/>.</summary>
     public TraceMode Trace { get; set; } = TraceMode.RetainOnFailure;
+
+    /// <summary>
+    /// Remote debugging of launched apps from the IDE debugging the tests. On by default only while a debugger is
+    /// attached to the test process (or <c>XLTL_DEBUG=1</c>). See <see cref="DebugOptions"/>.
+    /// </summary>
+    public DebugOptions Debugging { get; set; } = new();
 }

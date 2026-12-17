@@ -49,6 +49,7 @@ public class CharMapTests(SandboxFixture fixture) : SandboxTest(fixture)
 - 🎯 **Playwright-style locators.** `GetByRole`, `GetByName`, `GetByAutomationId`, chained and lazy. Actions wait until the element is unique, visible, enabled and stable.
 - 🔁 **Retrying assertions.** `Expect(locator).ToBeVisibleAsync()`, `ToHaveTextAsync(...)` and friends retry until they pass or time out. No `Thread.Sleep`.
 - 🎞️ **Traces.** Every action and assertion recorded with timings and before/after screenshots, in a single HTML viewer.
+- 🐞 **Debug the app, not just the test.** Debug a test in Visual Studio and breakpoints in the sandboxed app hit too. Attach logic is pluggable for other IDEs.
 - 🛠️ **More than UI.** Run processes and read their output (`RunAsync`), read and write guest files (`Sandbox.Files`), map host folders in.
 - 🧪 **Fits your test stack.** xUnit v3 or TUnit fixtures, Gherkin scenarios with [Reqnroll](https://reqnroll.net), or the core API with any framework.
 

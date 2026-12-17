@@ -87,35 +87,38 @@ public sealed class WindowsSandbox : IAsyncDisposable
         if (!File.Exists(Path.Combine(agentSource, "Xltl.Agent.exe")))
             throw new SandboxException($"Agent not found at '{agentSource}'. Publish Xltl.Agent there or set SandboxOptions.AgentPath.");
 
+        var artifacts = options.ArtifactsPath ?? Path.Combine(Environment.CurrentDirectory, "artifacts", id);
+        Directory.CreateDirectory(artifacts);
+        var log = Path.Combine(artifacts, "xltl.log");
+
+        var remoteTools = ResolveRemoteTools(options.Debugging, log);
+
         var staging = Path.Combine(Path.GetTempPath(), "xltl", id);
         CopyDirectory(agentSource, staging);
-        await File.WriteAllTextAsync(Path.Combine(staging, "bootstrap.cmd"), WsbConfig.BootstrapScript(), Encoding.ASCII, ct);
+        await File.WriteAllTextAsync(Path.Combine(staging, "bootstrap.cmd"),
+            WsbConfig.BootstrapScript(remoteTools is null ? null : options.Debugging.Port), Encoding.ASCII, ct);
 
         // Per-sandbox secret. The agent reads it from the read-only agent folder and rejects calls without it.
         var secret = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
         await File.WriteAllTextAsync(Path.Combine(staging, WsbConfig.TokenFileName), secret, Encoding.ASCII, ct);
-
-        var artifacts = options.ArtifactsPath ?? Path.Combine(Environment.CurrentDirectory, "artifacts", id);
-        Directory.CreateDirectory(artifacts);
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(options.StartTimeout);
         var token = timeout.Token;
 
         // Each start step is logged with a timestamp to artifacts/xltl.log, and a start timeout names the step it was stuck on.
-        var log = Path.Combine(artifacts, "xltl.log");
         var step = "";
         void Step(string name)
         {
             step = name;
-            try { File.AppendAllText(log, $"{DateTimeOffset.Now:O} {name}{Environment.NewLine}"); } catch (IOException) { }
+            AppendLog(log, name);
         }
 
         IAgentConnection? agent = null;
         try
         {
             Step("wsb start");
-            await backend.StartAsync(id, WsbConfig.Build(options, staging, artifacts), token);
+            await backend.StartAsync(id, WsbConfig.Build(options, staging, artifacts, remoteTools), token);
             Step("wsb connect");
             await backend.ConnectAsync(id, token);
             Step("waiting for the sandbox's IP address (wsb ip)");
@@ -135,8 +138,12 @@ public sealed class WindowsSandbox : IAsyncDisposable
             if (hello.AgentVersion != HostVersion.Current)
                 throw new SandboxException($"Agent version {hello.AgentVersion} does not match host {HostVersion.Current}.");
 
-            var sandbox = new WindowsSandbox(id, backend, agent, options, staging, artifacts, AgentInfo.From(hello));
+            var sandbox = new WindowsSandbox(id, backend, agent, options, staging, artifacts, AgentInfo.From(hello))
+            {
+                RemoteDebuggerAddress = remoteTools is null ? null : $"{ip}:{options.Debugging.Port}",
+            };
             Step("agent ready");
+            if (sandbox.RemoteDebuggerAddress is { } dbg) sandbox.Log($"xltl: remote debugger (msvsmon) at {dbg}, from {remoteTools}");
             if (options.Setup is not null)
             {
                 Step("SandboxOptions.Setup");
@@ -199,9 +206,91 @@ public sealed class WindowsSandbox : IAsyncDisposable
             var reply = await Agent.LaunchAsync(
                 new LaunchRequest { FileName = fileName, Arguments = arguments, WorkingDirectory = workingDirectory }, cancellationToken);
             var app = new App(Agent, reply.ProcessId, Options.DefaultTimeout, Tracing);
+            if (RemoteDebuggerAddress is { } address)
+            {
+                var target = new DebugTarget(this, reply.ProcessId, fileName, arguments, address);
+                if (Options.Debugging.ShouldAttach?.Invoke(target) ?? true) await AttachDebuggerAsync(target, cancellationToken);
+            }
             if (waitForWindow) await WaitForFirstWindowAsync(app, fileName, cancellationToken);
             return app;
         }
+    }
+
+    /// <summary>
+    /// Where the remote debugger (msvsmon) listens inside the sandbox, as <c>ip:port</c>, or null when
+    /// <see cref="SandboxOptions.Debugging"/> did not enable remote debugging for this sandbox.
+    /// </summary>
+    public string? RemoteDebuggerAddress { get; private init; }
+
+    /// <summary>
+    /// Attaches a debugger to a sandbox process with <see cref="DebugOptions.Attachers"/>, such as a process the app
+    /// under test started itself. <see cref="LaunchAsync(string, string, string, bool, CancellationToken)"/> already does
+    /// this for the processes it starts. Failures are logged, never thrown.
+    /// </summary>
+    /// <param name="processId">Process id inside the sandbox.</param>
+    /// <param name="cancellationToken">Cancels the attach.</param>
+    /// <returns>True when an attacher attached; false when remote debugging is off or every attacher declined or failed.</returns>
+    public Task<bool> AttachDebuggerAsync(int processId, CancellationToken cancellationToken = default) =>
+        RemoteDebuggerAddress is { } address
+            ? AttachDebuggerAsync(new DebugTarget(this, processId, $"process {processId}", "", address), cancellationToken)
+            : Task.FromResult(false);
+
+    private async Task<bool> AttachDebuggerAsync(DebugTarget target, CancellationToken cancellationToken)
+    {
+        foreach (var attacher in Options.Debugging.Attachers)
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            cts.CancelAfter(Options.Debugging.AttachTimeout);
+            try
+            {
+                if (await attacher.AttachAsync(target, cts.Token).WaitAsync(cts.Token)) return true;
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                Log($"xltl: {attacher.GetType().Name} did not attach within {Options.Debugging.AttachTimeout}.");
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                Log($"xltl: {attacher.GetType().Name} failed to attach to process {target.ProcessId}: {e.Message}");
+            }
+        }
+        Log($"xltl: no debugger attached to {target.FileName} (process {target.ProcessId}). " +
+            $"Attach by hand to {target.RemoteDebuggerAddress} with the 'Remote (no authentication)' connection type.");
+        return false;
+    }
+
+    /// <summary>Whether a debugger (local or remote) is attached to a sandbox process. False once it has exited.</summary>
+    /// <param name="processId">Process id inside the sandbox.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    public async Task<bool> IsDebuggerAttachedAsync(int processId, CancellationToken cancellationToken = default) =>
+        (await Agent.DebuggerStatusAsync(processId, cancellationToken)).Attached;
+
+    /// <summary>Writes to this sandbox's xltl.log, to trace listeners, and to the attached debugger's output window.</summary>
+    internal void Log(string message)
+    {
+        AppendLog(Path.Combine(ArtifactsDirectory, "xltl.log"), message);
+        Trace.WriteLine(message);
+        if (Debugger.IsLogging()) Debugger.Log(0, "xltl", message + Environment.NewLine);
+    }
+
+    private static void AppendLog(string path, string message)
+    {
+        try { File.AppendAllText(path, $"{DateTimeOffset.Now:O} {message}{Environment.NewLine}"); } catch (IOException) { }
+    }
+
+    /// <summary>The msvsmon folder to map in, or null when remote debugging is off or no Remote Tools were found.</summary>
+    private static string? ResolveRemoteTools(DebugOptions debugging, string log)
+    {
+        if (!debugging.Enabled()) return null;
+        var dir = debugging.RemoteToolsPath ?? VisualStudioAttacher.FindRemoteTools();
+        if (dir is not null && File.Exists(Path.Combine(dir, "msvsmon.exe"))) return dir;
+        var message = dir is null
+            ? "xltl: remote debugging requested but no Visual Studio Remote Tools were found; set SandboxOptions.Debugging.RemoteToolsPath. Continuing without it."
+            : $"xltl: remote debugging requested but '{dir}' has no msvsmon.exe. Continuing without it.";
+        AppendLog(log, message);
+        Trace.TraceWarning(message);
+        if (Debugger.IsLogging()) Debugger.Log(0, "xltl", message + Environment.NewLine);
+        return null;
     }
 
     private async Task WaitForFirstWindowAsync(App app, string fileName, CancellationToken cancellationToken)

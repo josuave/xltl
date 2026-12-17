@@ -15,6 +15,7 @@ service Agent {
   rpc Screenshot (ScreenshotRequest) returns (ScreenshotReply);
   rpc ReadFile (ReadFileRequest) returns (ReadFileReply);
   rpc WriteFile (WriteFileRequest) returns (WriteFileReply);
+  rpc DebuggerStatus (DebuggerStatusRequest) returns (DebuggerStatusReply);
 }
 
 message HelloRequest { string host_version = 1; }
@@ -128,3 +129,7 @@ message ReadFileRequest { string path = 1; }
 message ReadFileReply { bytes content = 1; }
 message WriteFileRequest { string path = 1; bytes content = 2; }
 message WriteFileReply {}
+
+// Whether a debugger (local or remote, such as msvsmon) is attached to a guest process.
+message DebuggerStatusRequest { int32 process_id = 1; }
+message DebuggerStatusReply { bool attached = 1; bool exited = 2; }

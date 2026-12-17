@@ -324,3 +324,56 @@ virtual Xltl.SandboxSession.LaunchAsync(System.Threading.CancellationToken cance
 virtual Xltl.SandboxSession.SkipReason.get -> string?
 ~override Xltl.ElementBounds.Equals(object obj) -> bool
 ~override Xltl.ElementBounds.ToString() -> string
+Xltl.DebugOptions
+Xltl.DebugOptions.AttachTimeout.get -> System.TimeSpan
+Xltl.DebugOptions.AttachTimeout.set -> void
+Xltl.DebugOptions.Attachers.get -> System.Collections.Generic.IList<Xltl.IDebuggerAttacher!>!
+Xltl.DebugOptions.DebugOptions() -> void
+Xltl.DebugOptions.Enabled.get -> System.Func<bool>!
+Xltl.DebugOptions.Enabled.set -> void
+Xltl.DebugOptions.Port.get -> int
+Xltl.DebugOptions.Port.set -> void
+Xltl.DebugOptions.RemoteToolsPath.get -> string?
+Xltl.DebugOptions.RemoteToolsPath.set -> void
+Xltl.DebugOptions.ShouldAttach.get -> System.Func<Xltl.DebugTarget!, bool>?
+Xltl.DebugOptions.ShouldAttach.set -> void
+Xltl.DebugTarget
+Xltl.DebugTarget.<Clone>$() -> Xltl.DebugTarget!
+Xltl.DebugTarget.Arguments.get -> string!
+Xltl.DebugTarget.Arguments.init -> void
+Xltl.DebugTarget.DebugTarget(Xltl.WindowsSandbox! Sandbox, int ProcessId, string! FileName, string! Arguments, string! RemoteDebuggerAddress) -> void
+Xltl.DebugTarget.Deconstruct(out Xltl.WindowsSandbox! Sandbox, out int ProcessId, out string! FileName, out string! Arguments, out string! RemoteDebuggerAddress) -> void
+Xltl.DebugTarget.Equals(Xltl.DebugTarget? other) -> bool
+Xltl.DebugTarget.FileName.get -> string!
+Xltl.DebugTarget.FileName.init -> void
+Xltl.DebugTarget.ProcessId.get -> int
+Xltl.DebugTarget.ProcessId.init -> void
+Xltl.DebugTarget.RemoteDebuggerAddress.get -> string!
+Xltl.DebugTarget.RemoteDebuggerAddress.init -> void
+Xltl.DebugTarget.Sandbox.get -> Xltl.WindowsSandbox!
+Xltl.DebugTarget.Sandbox.init -> void
+Xltl.DebuggerAttacher
+Xltl.IDebuggerAttacher
+Xltl.IDebuggerAttacher.AttachAsync(Xltl.DebugTarget! target, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Xltl.SandboxOptions.Debugging.get -> Xltl.DebugOptions!
+Xltl.SandboxOptions.Debugging.set -> void
+Xltl.VisualStudioAttacher
+Xltl.VisualStudioAttacher.AttachAsync(Xltl.DebugTarget! target, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Xltl.VisualStudioAttacher.BusyRetry.get -> System.TimeSpan
+Xltl.VisualStudioAttacher.BusyRetry.set -> void
+Xltl.VisualStudioAttacher.Engines.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Xltl.VisualStudioAttacher.Engines.set -> void
+Xltl.VisualStudioAttacher.VisualStudioAttacher() -> void
+Xltl.WindowsSandbox.AttachDebuggerAsync(int processId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Xltl.WindowsSandbox.IsDebuggerAttachedAsync(int processId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Xltl.WindowsSandbox.RemoteDebuggerAddress.get -> string?
+const Xltl.DebugOptions.EnvironmentVariable = "XLTL_DEBUG" -> string!
+override Xltl.DebugTarget.Equals(object? obj) -> bool
+override Xltl.DebugTarget.GetHashCode() -> int
+override Xltl.DebugTarget.ToString() -> string!
+static Xltl.DebugOptions.IsRequested() -> bool
+static Xltl.DebugTarget.operator !=(Xltl.DebugTarget? left, Xltl.DebugTarget? right) -> bool
+static Xltl.DebugTarget.operator ==(Xltl.DebugTarget? left, Xltl.DebugTarget? right) -> bool
+static Xltl.DebuggerAttacher.Create(System.Func<Xltl.DebugTarget!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! attach) -> Xltl.IDebuggerAttacher!
+static Xltl.DebuggerAttacher.WaitForManualAttach(System.TimeSpan timeout) -> Xltl.IDebuggerAttacher!
+static Xltl.DebuggerAttacher.When(System.Func<Xltl.DebugTarget!, bool>! condition, Xltl.IDebuggerAttacher! attacher) -> Xltl.IDebuggerAttacher!
