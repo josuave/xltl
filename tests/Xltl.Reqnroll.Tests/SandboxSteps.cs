@@ -2,7 +2,7 @@ using Reqnroll;
 using Xltl.Protocol;
 using Xltl.Reqnroll;
 
-[assembly: XltlSandbox(typeof(Xltl.Reqnroll.Tests.FakeSandboxFactory))]
+[assembly: XltlSandbox(typeof(Xltl.Reqnroll.Tests.FakeSandboxSession))]
 // One sandbox at a time: scenarios must not run in parallel.
 [assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)]
 
@@ -12,13 +12,13 @@ using ElementInfo = Xltl.Protocol.ElementInfo;
 
 /// <summary>Launches a real <see cref="WindowsSandbox"/> over a fake backend/agent, so the
 /// full Reqnroll lifecycle runs on any OS. State is static so steps can assert on it.</summary>
-public sealed class FakeSandboxFactory : IXltlSandboxFactory
+public sealed class FakeSandboxSession : SandboxSession
 {
     internal static FakeAgent Agent { get; } = new();
     public static string Artifacts { get; } = Directory.CreateTempSubdirectory("xltl-reqnroll-artifacts-").FullName;
     public static List<string> HookLog { get; } = [];
 
-    public async Task<WindowsSandbox> StartAsync(CancellationToken ct = default)
+    protected override async Task<WindowsSandbox> LaunchAsync(CancellationToken ct)
     {
         var agentDir = Directory.CreateTempSubdirectory("xltl-reqnroll-agent-").FullName;
         await File.WriteAllTextAsync(Path.Combine(agentDir, "Xltl.Agent.exe"), "", ct);
@@ -79,15 +79,15 @@ internal sealed class FakeAgent : IAgentConnection
 public sealed class UserHooks(XltlContext context)
 {
     [BeforeScenario]
-    public void Before() => Log($"user-before context={(context.Sandbox is not null)} resets={FakeSandboxFactory.Agent.Resets}");
+    public void Before() => Log($"user-before context={(context.Sandbox is not null)} resets={FakeSandboxSession.Agent.Resets}");
 
     [AfterScenario]
     public void After() => Log(
-        $"user-after resets={FakeSandboxFactory.Agent.Resets} traces={Directory.GetFiles(FakeSandboxFactory.Artifacts, "*.trace.zip").Length}");
+        $"user-after resets={FakeSandboxSession.Agent.Resets} traces={Directory.GetFiles(FakeSandboxSession.Artifacts, "*.trace.zip").Length}");
 
     private static void Log(string entry)
     {
-        FakeSandboxFactory.HookLog.Add(entry);
+        FakeSandboxSession.HookLog.Add(entry);
         Console.WriteLine($"hook: {entry}");
     }
 
@@ -96,15 +96,15 @@ public sealed class UserHooks(XltlContext context)
     [AfterTestRun]
     public static void VerifyLifecycle()
     {
-        var traces = Directory.GetFiles(FakeSandboxFactory.Artifacts, "*.trace.zip");
-        Console.WriteLine($"hook: after-test-run resets={FakeSandboxFactory.Agent.Resets} traces={traces.Length} log=[{string.Join(" | ", FakeSandboxFactory.HookLog)}]");
-        if (FakeSandboxFactory.Agent.Resets != 2)
-            throw new InvalidOperationException($"Expected 2 resets, saw {FakeSandboxFactory.Agent.Resets}.");
+        var traces = Directory.GetFiles(FakeSandboxSession.Artifacts, "*.trace.zip");
+        Console.WriteLine($"hook: after-test-run resets={FakeSandboxSession.Agent.Resets} traces={traces.Length} log=[{string.Join(" | ", FakeSandboxSession.HookLog)}]");
+        if (FakeSandboxSession.Agent.Resets != 2)
+            throw new InvalidOperationException($"Expected 2 resets, saw {FakeSandboxSession.Agent.Resets}.");
         if (traces.Length != 1)
-            throw new InvalidOperationException($"Expected 1 trace zip, saw {traces.Length} in {FakeSandboxFactory.Artifacts}.");
+            throw new InvalidOperationException($"Expected 1 trace zip, saw {traces.Length} in {FakeSandboxSession.Artifacts}.");
         // xltl's AfterScenario runs after user After hooks: each user-after must see the resets
         // of earlier scenarios only (0, then 1), never its own.
-        var userAfterResets = FakeSandboxFactory.HookLog.Where(e => e.StartsWith("user-after "))
+        var userAfterResets = FakeSandboxSession.HookLog.Where(e => e.StartsWith("user-after "))
             .Select(e => e.Split(' ')[1]).Order().ToList();
         if (!userAfterResets.SequenceEqual(["resets=0", "resets=1"]))
             throw new InvalidOperationException($"User After hooks ran after xltl's reset: [{string.Join(", ", userAfterResets)}].");
@@ -127,13 +127,13 @@ public sealed class SandboxSteps(XltlContext context, WindowsSandbox sandbox)
     [Then("the click reached the agent")]
     public async Task ThenTheClickReachedTheAgent()
     {
-        Assert.NotEmpty(FakeSandboxFactory.Agent.Actions);
+        Assert.NotEmpty(FakeSandboxSession.Agent.Actions);
         await Expect(context.Sandbox.Desktop.GetByName("OK")).ToBeVisibleAsync();
     }
 
     [Then("the sandbox is the shared one")]
     public void ThenTheSandboxIsShared() =>
-        Assert.Same(FakeSandboxFactory.Agent, context.Sandbox.Agent);
+        Assert.Same(FakeSandboxSession.Agent, context.Sandbox.Agent);
 }
 
 public class HookHelperTests
@@ -153,15 +153,6 @@ public class HookHelperTests
         var b = XltlHooks.ArtifactName("Menu", "Opens", ["Downloads"]);
         Assert.NotEqual(a, b);
         Assert.Equal("Menu - Opens", XltlHooks.ArtifactName("Menu", "Opens", []));
-    }
-
-    [Fact]
-    public void Repeated_artifact_names_are_suffixed()
-    {
-        var name = $"dup-{Guid.NewGuid():N}";
-        Assert.Equal(name, XltlHooks.UniqueArtifactName(name));
-        Assert.Equal($"{name} (2)", XltlHooks.UniqueArtifactName(name));
-        Assert.Equal($"{name} (3)", XltlHooks.UniqueArtifactName(name));
     }
 
     [Fact]

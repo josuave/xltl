@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(XltlLibraryTfms)</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Xltl.TUnit\Xltl.TUnit.csproj" />
+    <PackageReference Include="TUnit" />
+    <Compile Include="..\Xltl.Tests\FakeAgent.cs" Link="FakeAgent.cs" />
+  </ItemGroup>
+</Project>

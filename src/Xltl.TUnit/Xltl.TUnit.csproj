@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(XltlLibraryTfms)</TargetFrameworks>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>Xltl.TUnit</PackageId>
+    <Description>TUnit fixtures for xltl: one Windows Sandbox per test session, reset between tests.</Description>
+    <PackageTags>$(PackageTags);tunit</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Xltl\Xltl.csproj" />
+    <PackageReference Include="TUnit.Core" />
+  </ItemGroup>
+</Project>

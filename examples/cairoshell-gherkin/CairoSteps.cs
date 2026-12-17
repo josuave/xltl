@@ -2,7 +2,7 @@ using System.Runtime.Versioning;
 using Reqnroll;
 using Xltl.Reqnroll;
 
-[assembly: XltlSandbox(typeof(CairoShell.Gherkin.Tests.CairoSandboxFactory))]
+[assembly: XltlSandbox(typeof(CairoShell.Gherkin.Tests.CairoSession))]
 // One sandbox and one Cairo at a time: scenarios must not run in parallel.
 [assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)]
 
@@ -10,17 +10,16 @@ namespace CairoShell.Gherkin.Tests;
 
 /// <summary>
 /// The Gherkin counterpart of <c>CairoFixture</c> in examples/cairoshell: same options
-/// (shared <see cref="Cairo.CreateOptions"/>), supplied through <see cref="IXltlSandboxFactory"/>
+/// (shared <see cref="Cairo.CreateOptions"/>), named with <see cref="XltlSandboxAttribute"/>
 /// instead of an assembly fixture.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public sealed class CairoSandboxFactory : IXltlSandboxFactory
+public sealed class CairoSession : SandboxSession
 {
-    public Task<WindowsSandbox> StartAsync(CancellationToken cancellationToken = default) =>
-        WindowsSandbox.StartAsync(Cairo.CreateOptions(), cancellationToken);
+    protected override SandboxOptions CreateOptions() => Cairo.CreateOptions();
 
     /// <summary>Opt in with XLTL_E2E=1, like the other sandbox tests.</summary>
-    public string? SkipReason => SandboxOptIn.SkipReason;
+    public override string? SkipReason => SkipUnlessOptedIn;
 }
 
 [Binding]

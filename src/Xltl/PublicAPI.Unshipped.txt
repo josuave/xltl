@@ -218,6 +218,17 @@ Xltl.SandboxOptions.Trace.get -> Xltl.TraceMode
 Xltl.SandboxOptions.Trace.set -> void
 Xltl.SandboxOptions.VGpu.get -> bool
 Xltl.SandboxOptions.VGpu.set -> void
+Xltl.SandboxSession
+Xltl.SandboxSession.BeginTest(string? testName, Xltl.TraceMode? trace = null) -> Xltl.SandboxTestScope!
+Xltl.SandboxSession.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Xltl.SandboxSession.IsRunning.get -> bool
+Xltl.SandboxSession.Sandbox.get -> Xltl.WindowsSandbox!
+Xltl.SandboxSession.SandboxSession() -> void
+Xltl.SandboxSession.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.SandboxTestScope
+Xltl.SandboxTestScope.ArtifactName.get -> string!
+Xltl.SandboxTestScope.EndAsync(string? failure, System.Action<string!>? log = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Xltl.SandboxTestScope.Sandbox.get -> Xltl.WindowsSandbox!
 Xltl.StrictModeViolationException
 Xltl.StrictModeViolationException.Matches.get -> System.Collections.Generic.IReadOnlyList<Xltl.ElementInfo!>!
 Xltl.ToggleState
@@ -299,10 +310,15 @@ static Xltl.RunResult.operator !=(Xltl.RunResult? left, Xltl.RunResult? right) -
 static Xltl.RunResult.operator ==(Xltl.RunResult? left, Xltl.RunResult? right) -> bool
 static Xltl.SandboxOptIn.Enabled.get -> bool
 static Xltl.SandboxOptIn.SkipReason.get -> string?
+static Xltl.SandboxSession.SkipUnlessOptedIn.get -> string?
+static Xltl.SandboxTestScope.Begin(Xltl.WindowsSandbox! sandbox, string? testName, Xltl.TraceMode? trace = null) -> Xltl.SandboxTestScope!
 static Xltl.WindowsSandbox.StartAsync(Xltl.SandboxOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.WindowsSandbox!>!
 virtual Xltl.LocatorOptions.<Clone>$() -> Xltl.LocatorOptions!
 virtual Xltl.LocatorOptions.EqualityContract.get -> System.Type!
 virtual Xltl.LocatorOptions.Equals(Xltl.LocatorOptions? other) -> bool
 virtual Xltl.LocatorOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Xltl.SandboxSession.CreateOptions() -> Xltl.SandboxOptions!
+virtual Xltl.SandboxSession.LaunchAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Xltl.WindowsSandbox!>!
+virtual Xltl.SandboxSession.SkipReason.get -> string?
 ~override Xltl.ElementBounds.Equals(object obj) -> bool
 ~override Xltl.ElementBounds.ToString() -> string

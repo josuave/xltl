@@ -1,12 +1,4 @@
 #nullable enable
-const Xltl.Reqnroll.XltlHooks.EarlyOrder = -1000000 -> int
-const Xltl.Reqnroll.XltlHooks.LateOrder = 1000000 -> int
-static Xltl.Reqnroll.XltlHooks.StartSandboxAsync() -> System.Threading.Tasks.Task!
-static Xltl.Reqnroll.XltlHooks.StopSandboxAsync() -> System.Threading.Tasks.Task!
-static Xltl.Reqnroll.XltlReqnroll.Configure(System.Func<System.Threading.Tasks.Task<Xltl.WindowsSandbox!>!>! launch) -> void
-Xltl.Reqnroll.IXltlSandboxFactory
-Xltl.Reqnroll.IXltlSandboxFactory.SkipReason.get -> string?
-Xltl.Reqnroll.IXltlSandboxFactory.StartAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.WindowsSandbox!>!
 Xltl.Reqnroll.XltlContext
 Xltl.Reqnroll.XltlContext.App.get -> Xltl.App?
 Xltl.Reqnroll.XltlContext.App.set -> void
@@ -21,5 +13,10 @@ Xltl.Reqnroll.XltlHooks.BeforeStep() -> void
 Xltl.Reqnroll.XltlHooks.XltlHooks(Reqnroll.BoDi.IObjectContainer! container, Reqnroll.ScenarioContext! scenario, Reqnroll.FeatureContext! feature) -> void
 Xltl.Reqnroll.XltlReqnroll
 Xltl.Reqnroll.XltlSandboxAttribute
-Xltl.Reqnroll.XltlSandboxAttribute.FactoryType.get -> System.Type!
-Xltl.Reqnroll.XltlSandboxAttribute.XltlSandboxAttribute(System.Type! factoryType) -> void
+Xltl.Reqnroll.XltlSandboxAttribute.SessionType.get -> System.Type!
+Xltl.Reqnroll.XltlSandboxAttribute.XltlSandboxAttribute(System.Type! sessionType) -> void
+const Xltl.Reqnroll.XltlHooks.EarlyOrder = -1000000 -> int
+const Xltl.Reqnroll.XltlHooks.LateOrder = 1000000 -> int
+static Xltl.Reqnroll.XltlHooks.StartSandboxAsync() -> System.Threading.Tasks.Task!
+static Xltl.Reqnroll.XltlHooks.StopSandboxAsync() -> System.Threading.Tasks.Task!
+static Xltl.Reqnroll.XltlReqnroll.Configure(System.Func<System.Threading.Tasks.Task<Xltl.WindowsSandbox!>!>! launch) -> void

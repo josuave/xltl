@@ -5,6 +5,7 @@ Playwright-style UI testing for Windows apps, run inside a disposable **Windows 
 | Package | What |
 | --- | --- |
 | `Xltl.Xunit` | xUnit v3 fixtures. Reference this one for plain tests. |
+| `Xltl.TUnit` | TUnit fixtures, same shape as `Xltl.Xunit`. |
 | `Xltl.Reqnroll` | Reqnroll hooks for Gherkin scenarios (same lifecycle, trace group per step). Reference this one instead for `.feature` files. |
 | `Xltl` | Host API (`WindowsSandbox`, `Locator`, `Expect`). Carries the in-sandbox agent and copies it to `bin/.../xltl-agent/` on build. |
 

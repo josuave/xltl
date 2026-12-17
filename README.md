@@ -50,7 +50,7 @@ public class CharMapTests(SandboxFixture fixture) : SandboxTest(fixture)
 - 🔁 **Retrying assertions.** `Expect(locator).ToBeVisibleAsync()`, `ToHaveTextAsync(...)` and friends retry until they pass or time out. No `Thread.Sleep`.
 - 🎞️ **Traces.** Every action and assertion recorded with timings and before/after screenshots, in a single HTML viewer.
 - 🛠️ **More than UI.** Run processes and read their output (`RunAsync`), read and write guest files (`Sandbox.Files`), map host folders in.
-- 🧪 **Fits your test stack.** xUnit v3 fixtures, Gherkin scenarios with [Reqnroll](https://reqnroll.net), or the core API with any framework.
+- 🧪 **Fits your test stack.** xUnit v3 or TUnit fixtures, Gherkin scenarios with [Reqnroll](https://reqnroll.net), or the core API with any framework.
 
 <p align="center">
   <img src="docs/images/trace-viewer.png" alt="Trace viewer showing a failed test: steps on the left, the before screenshot with the clicked element outlined, and call details" width="800">
@@ -72,8 +72,9 @@ wsb --version                                                                   
 | Package | Use it for |
 | --- | --- |
 | `Xltl.Xunit` | xUnit v3 tests. **Start here.** |
+| `Xltl.TUnit` | TUnit tests. |
 | `Xltl.Reqnroll` | Gherkin `.feature` files with Reqnroll. |
-| `Xltl` | The core API, for any other test framework. |
+| `Xltl` | The core API. `SandboxSession` and `SandboxTestScope` give any other test framework the same lifecycle. |
 
 The packages are on GitHub Packages for now, which needs a GitHub token even for public packages. The [getting started guide](docs/getting-started.md) walks through the feed, a test project and your first test.
 

@@ -1,34 +1,16 @@
 namespace Xltl.Reqnroll;
 
 /// <summary>
-/// Creates the one <see cref="WindowsSandbox"/> shared by every scenario in the test run.
-/// Implement this in the test project (mapped folders, setup, timeouts — the same
-/// configuration a <c>SandboxFixture.CreateOptions</c> override would carry) and name the
-/// type with <see cref="XltlSandboxAttribute"/>.
-/// </summary>
-public interface IXltlSandboxFactory
-{
-    /// <summary>Starts the sandbox, usually with <c>WindowsSandbox.StartAsync(options, cancellationToken)</c>.</summary>
-    Task<WindowsSandbox> StartAsync(CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// When non-null, no sandbox is launched and every scenario is skipped with this reason.
-    /// Return <see cref="SandboxOptIn.SkipReason"/> to make the suite opt-in with <c>XLTL_E2E=1</c>.
-    /// </summary>
-    string? SkipReason => null;
-}
-
-/// <summary>
-/// Names the <see cref="IXltlSandboxFactory"/> that owns the sandbox for this test assembly,
-/// mirroring how <c>AssemblyFixture</c> names a fixture for plain xUnit tests:
-/// <c>[assembly: XltlSandbox(typeof(CairoSandboxFactory))]</c>.
-/// The factory type needs a public parameterless constructor.
+/// Names the <see cref="SandboxSession"/> subclass that owns the sandbox for this test assembly
+/// (mapped folders, setup, timeouts in its <c>CreateOptions</c> override; opt-in via <c>SkipReason</c>):
+/// <c>[assembly: XltlSandbox(typeof(CairoSession))]</c>.
+/// The type needs a public parameterless constructor. An <c>Xltl.Xunit</c> <c>SandboxFixture</c> subclass works too.
 /// </summary>
 [AttributeUsage(AttributeTargets.Assembly)]
-public sealed class XltlSandboxAttribute(Type factoryType) : Attribute
+public sealed class XltlSandboxAttribute(Type sessionType) : Attribute
 {
-    /// <summary>The <see cref="IXltlSandboxFactory"/> implementation.</summary>
-    public Type FactoryType { get; } = factoryType;
+    /// <summary>The <see cref="SandboxSession"/> subclass.</summary>
+    public Type SessionType { get; } = sessionType;
 }
 
 /// <summary>

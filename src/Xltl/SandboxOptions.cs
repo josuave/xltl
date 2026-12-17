@@ -6,7 +6,7 @@ namespace Xltl;
 /// <param name="ReadOnly">Whether the sandbox can only read it. Default true.</param>
 public sealed record MappedFolder(string HostPath, string SandboxPath, bool ReadOnly = true);
 
-/// <summary>When <c>SandboxTest</c> and the Reqnroll hooks save a trace zip. See <see cref="SandboxOptions.Trace"/>.</summary>
+/// <summary>When a <see cref="SandboxTestScope"/> (used by every test framework integration) saves a trace zip. See <see cref="SandboxOptions.Trace"/>.</summary>
 public enum TraceMode
 {
     /// <summary>Never record (no screenshots taken).</summary>
