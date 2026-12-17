@@ -50,6 +50,10 @@ public sealed class SandboxOptions
     /// <summary>Max time to wait for boot + agent handshake.</summary>
     public TimeSpan StartTimeout { get; set; } = TimeSpan.FromMinutes(3);
 
+    /// <summary>How long <see cref="WindowsSandbox.LaunchAsync(string, string, string, bool, CancellationToken)"/> waits for the app's first window. Default 30 seconds.</summary>
+    /// <remarks>Separate from <see cref="DefaultTimeout"/> because a cold start (especially a self-contained .NET app loading from a mapped folder) often takes several seconds.</remarks>
+    public TimeSpan LaunchTimeout { get; set; } = TimeSpan.FromSeconds(30);
+
     /// <summary>Default timeout for locator actions and Expect assertions.</summary>
     public TimeSpan DefaultTimeout { get; set; } = TimeSpan.FromSeconds(5);
 

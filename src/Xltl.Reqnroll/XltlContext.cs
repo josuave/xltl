@@ -45,6 +45,8 @@ public sealed class XltlContext(WindowsSandbox sandbox)
     public App? App { get; set; }
 
     /// <summary>Launches a process in the sandbox and remembers it as <see cref="App"/>.</summary>
-    public async Task<App> LaunchAsync(string fileName, string arguments = "", string workingDirectory = "", CancellationToken cancellationToken = default) =>
-        App = await Sandbox.LaunchAsync(fileName, arguments, workingDirectory, cancellationToken);
+    /// <remarks>Waits for the app's first window, like <see cref="WindowsSandbox.LaunchAsync(string, string, string, bool, CancellationToken)"/>.</remarks>
+    public async Task<App> LaunchAsync(string fileName, string arguments = "", string workingDirectory = "", bool waitForWindow = true,
+        CancellationToken cancellationToken = default) =>
+        App = await Sandbox.LaunchAsync(fileName, arguments, workingDirectory, waitForWindow, cancellationToken);
 }

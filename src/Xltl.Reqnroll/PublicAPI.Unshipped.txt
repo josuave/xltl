@@ -10,7 +10,7 @@ Xltl.Reqnroll.IXltlSandboxFactory.StartAsync(System.Threading.CancellationToken 
 Xltl.Reqnroll.XltlContext
 Xltl.Reqnroll.XltlContext.App.get -> Xltl.App?
 Xltl.Reqnroll.XltlContext.App.set -> void
-Xltl.Reqnroll.XltlContext.LaunchAsync(string! fileName, string! arguments = "", string! workingDirectory = "", System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.App!>!
+Xltl.Reqnroll.XltlContext.LaunchAsync(string! fileName, string! arguments = "", string! workingDirectory = "", bool waitForWindow = true, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.App!>!
 Xltl.Reqnroll.XltlContext.Sandbox.get -> Xltl.WindowsSandbox!
 Xltl.Reqnroll.XltlContext.XltlContext(Xltl.WindowsSandbox! sandbox) -> void
 Xltl.Reqnroll.XltlHooks

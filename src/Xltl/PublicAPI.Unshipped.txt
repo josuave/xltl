@@ -1,54 +1,4 @@
 #nullable enable
-const Xltl.SandboxOptIn.Variable = "XLTL_E2E" -> string!
-override sealed Xltl.ActionOptions.Equals(Xltl.LocatorOptions? other) -> bool
-override Xltl.ActionOptions.<Clone>$() -> Xltl.ActionOptions!
-override Xltl.ActionOptions.Equals(object? obj) -> bool
-override Xltl.ActionOptions.GetHashCode() -> int
-override Xltl.ActionOptions.ToString() -> string!
-override Xltl.AgentInfo.Equals(object? obj) -> bool
-override Xltl.AgentInfo.GetHashCode() -> int
-override Xltl.AgentInfo.ToString() -> string!
-override Xltl.AssertOptions.Equals(object? obj) -> bool
-override Xltl.AssertOptions.GetHashCode() -> int
-override Xltl.AssertOptions.ToString() -> string!
-override Xltl.ElementBounds.GetHashCode() -> int
-override Xltl.ElementInfo.Equals(object? obj) -> bool
-override Xltl.ElementInfo.GetHashCode() -> int
-override Xltl.ElementInfo.ToString() -> string!
-override Xltl.Locator.ToString() -> string!
-override Xltl.LocatorOptions.Equals(object? obj) -> bool
-override Xltl.LocatorOptions.GetHashCode() -> int
-override Xltl.LocatorOptions.ToString() -> string!
-override Xltl.MappedFolder.Equals(object? obj) -> bool
-override Xltl.MappedFolder.GetHashCode() -> int
-override Xltl.MappedFolder.ToString() -> string!
-override Xltl.RunResult.Equals(object? obj) -> bool
-override Xltl.RunResult.GetHashCode() -> int
-override Xltl.RunResult.ToString() -> string!
-static Xltl.ActionOptions.operator !=(Xltl.ActionOptions? left, Xltl.ActionOptions? right) -> bool
-static Xltl.ActionOptions.operator ==(Xltl.ActionOptions? left, Xltl.ActionOptions? right) -> bool
-static Xltl.AgentInfo.operator !=(Xltl.AgentInfo? left, Xltl.AgentInfo? right) -> bool
-static Xltl.AgentInfo.operator ==(Xltl.AgentInfo? left, Xltl.AgentInfo? right) -> bool
-static Xltl.Assertions.Expect(Xltl.Locator! locator) -> Xltl.LocatorAssertions!
-static Xltl.AssertOptions.operator !=(Xltl.AssertOptions? left, Xltl.AssertOptions? right) -> bool
-static Xltl.AssertOptions.operator ==(Xltl.AssertOptions? left, Xltl.AssertOptions? right) -> bool
-static Xltl.ElementBounds.operator !=(Xltl.ElementBounds left, Xltl.ElementBounds right) -> bool
-static Xltl.ElementBounds.operator ==(Xltl.ElementBounds left, Xltl.ElementBounds right) -> bool
-static Xltl.ElementInfo.operator !=(Xltl.ElementInfo? left, Xltl.ElementInfo? right) -> bool
-static Xltl.ElementInfo.operator ==(Xltl.ElementInfo? left, Xltl.ElementInfo? right) -> bool
-static Xltl.LocatorOptions.operator !=(Xltl.LocatorOptions? left, Xltl.LocatorOptions? right) -> bool
-static Xltl.LocatorOptions.operator ==(Xltl.LocatorOptions? left, Xltl.LocatorOptions? right) -> bool
-static Xltl.MappedFolder.operator !=(Xltl.MappedFolder? left, Xltl.MappedFolder? right) -> bool
-static Xltl.MappedFolder.operator ==(Xltl.MappedFolder? left, Xltl.MappedFolder? right) -> bool
-static Xltl.RunResult.operator !=(Xltl.RunResult? left, Xltl.RunResult? right) -> bool
-static Xltl.RunResult.operator ==(Xltl.RunResult? left, Xltl.RunResult? right) -> bool
-static Xltl.SandboxOptIn.Enabled.get -> bool
-static Xltl.SandboxOptIn.SkipReason.get -> string?
-static Xltl.WindowsSandbox.StartAsync(Xltl.SandboxOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.WindowsSandbox!>!
-virtual Xltl.LocatorOptions.<Clone>$() -> Xltl.LocatorOptions!
-virtual Xltl.LocatorOptions.EqualityContract.get -> System.Type!
-virtual Xltl.LocatorOptions.Equals(Xltl.LocatorOptions? other) -> bool
-virtual Xltl.LocatorOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
 Xltl.ActionOptions
 Xltl.ActionOptions.ActionOptions() -> void
 Xltl.ActionOptions.Equals(Xltl.ActionOptions? other) -> bool
@@ -74,13 +24,13 @@ Xltl.App
 Xltl.App.MainWindow.get -> Xltl.Locator!
 Xltl.App.ProcessId.get -> int
 Xltl.App.Window(string? name = null, bool exact = true, string? automationId = null) -> Xltl.Locator!
-Xltl.Assertions
 Xltl.AssertOptions
 Xltl.AssertOptions.<Clone>$() -> Xltl.AssertOptions!
 Xltl.AssertOptions.AssertOptions() -> void
 Xltl.AssertOptions.Equals(Xltl.AssertOptions? other) -> bool
 Xltl.AssertOptions.Timeout.get -> System.TimeSpan?
 Xltl.AssertOptions.Timeout.init -> void
+Xltl.Assertions
 Xltl.ControlType
 Xltl.ControlType.AppBar = 0 -> Xltl.ControlType
 Xltl.ControlType.Button = 1 -> Xltl.ControlType
@@ -199,8 +149,8 @@ Xltl.LocatorAssertions.ToBeCheckedAsync(Xltl.AssertOptions? options = null) -> S
 Xltl.LocatorAssertions.ToBeEnabledAsync(Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
 Xltl.LocatorAssertions.ToBeVisibleAsync(Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
 Xltl.LocatorAssertions.ToHaveCountAsync(int expected, Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
-Xltl.LocatorAssertions.ToHaveTextAsync(string! expected, Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
 Xltl.LocatorAssertions.ToHaveTextAsync(System.Text.RegularExpressions.Regex! expected, Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
+Xltl.LocatorAssertions.ToHaveTextAsync(string! expected, Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
 Xltl.LocatorAssertions.ToHaveValueAsync(string! expected, Xltl.AssertOptions? options = null) -> System.Threading.Tasks.Task!
 Xltl.LocatorOptions
 Xltl.LocatorOptions.LocatorOptions() -> void
@@ -252,6 +202,8 @@ Xltl.SandboxOptions.ClipboardRedirection.get -> bool
 Xltl.SandboxOptions.ClipboardRedirection.set -> void
 Xltl.SandboxOptions.DefaultTimeout.get -> System.TimeSpan
 Xltl.SandboxOptions.DefaultTimeout.set -> void
+Xltl.SandboxOptions.LaunchTimeout.get -> System.TimeSpan
+Xltl.SandboxOptions.LaunchTimeout.set -> void
 Xltl.SandboxOptions.MappedFolders.get -> System.Collections.Generic.List<Xltl.MappedFolder!>!
 Xltl.SandboxOptions.MemoryMb.get -> int?
 Xltl.SandboxOptions.MemoryMb.set -> void
@@ -292,7 +244,7 @@ Xltl.WindowsSandbox.Desktop.get -> Xltl.Locator!
 Xltl.WindowsSandbox.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Xltl.WindowsSandbox.Files.get -> Xltl.SandboxFiles!
 Xltl.WindowsSandbox.Id.get -> string!
-Xltl.WindowsSandbox.LaunchAsync(string! fileName, string! arguments = "", string! workingDirectory = "", System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.App!>!
+Xltl.WindowsSandbox.LaunchAsync(string! fileName, string! arguments = "", string! workingDirectory = "", bool waitForWindow = true, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.App!>!
 Xltl.WindowsSandbox.Options.get -> Xltl.SandboxOptions!
 Xltl.WindowsSandbox.ResetAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Xltl.WindowsSandbox.RunAsync(string! fileName, string! arguments = "", string! workingDirectory = "", System.TimeSpan? timeout = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.RunResult!>!
@@ -302,5 +254,55 @@ Xltl.XltlAssertionException
 Xltl.XltlException
 Xltl.XltlException.XltlException(string! message, System.Exception? innerException = null) -> void
 Xltl.XltlTimeoutException
+const Xltl.SandboxOptIn.Variable = "XLTL_E2E" -> string!
+override Xltl.ActionOptions.<Clone>$() -> Xltl.ActionOptions!
+override Xltl.ActionOptions.Equals(object? obj) -> bool
+override Xltl.ActionOptions.GetHashCode() -> int
+override Xltl.ActionOptions.ToString() -> string!
+override Xltl.AgentInfo.Equals(object? obj) -> bool
+override Xltl.AgentInfo.GetHashCode() -> int
+override Xltl.AgentInfo.ToString() -> string!
+override Xltl.AssertOptions.Equals(object? obj) -> bool
+override Xltl.AssertOptions.GetHashCode() -> int
+override Xltl.AssertOptions.ToString() -> string!
+override Xltl.ElementBounds.GetHashCode() -> int
+override Xltl.ElementInfo.Equals(object? obj) -> bool
+override Xltl.ElementInfo.GetHashCode() -> int
+override Xltl.ElementInfo.ToString() -> string!
+override Xltl.Locator.ToString() -> string!
+override Xltl.LocatorOptions.Equals(object? obj) -> bool
+override Xltl.LocatorOptions.GetHashCode() -> int
+override Xltl.LocatorOptions.ToString() -> string!
+override Xltl.MappedFolder.Equals(object? obj) -> bool
+override Xltl.MappedFolder.GetHashCode() -> int
+override Xltl.MappedFolder.ToString() -> string!
+override Xltl.RunResult.Equals(object? obj) -> bool
+override Xltl.RunResult.GetHashCode() -> int
+override Xltl.RunResult.ToString() -> string!
+override sealed Xltl.ActionOptions.Equals(Xltl.LocatorOptions? other) -> bool
+static Xltl.ActionOptions.operator !=(Xltl.ActionOptions? left, Xltl.ActionOptions? right) -> bool
+static Xltl.ActionOptions.operator ==(Xltl.ActionOptions? left, Xltl.ActionOptions? right) -> bool
+static Xltl.AgentInfo.operator !=(Xltl.AgentInfo? left, Xltl.AgentInfo? right) -> bool
+static Xltl.AgentInfo.operator ==(Xltl.AgentInfo? left, Xltl.AgentInfo? right) -> bool
+static Xltl.AssertOptions.operator !=(Xltl.AssertOptions? left, Xltl.AssertOptions? right) -> bool
+static Xltl.AssertOptions.operator ==(Xltl.AssertOptions? left, Xltl.AssertOptions? right) -> bool
+static Xltl.Assertions.Expect(Xltl.Locator! locator) -> Xltl.LocatorAssertions!
+static Xltl.ElementBounds.operator !=(Xltl.ElementBounds left, Xltl.ElementBounds right) -> bool
+static Xltl.ElementBounds.operator ==(Xltl.ElementBounds left, Xltl.ElementBounds right) -> bool
+static Xltl.ElementInfo.operator !=(Xltl.ElementInfo? left, Xltl.ElementInfo? right) -> bool
+static Xltl.ElementInfo.operator ==(Xltl.ElementInfo? left, Xltl.ElementInfo? right) -> bool
+static Xltl.LocatorOptions.operator !=(Xltl.LocatorOptions? left, Xltl.LocatorOptions? right) -> bool
+static Xltl.LocatorOptions.operator ==(Xltl.LocatorOptions? left, Xltl.LocatorOptions? right) -> bool
+static Xltl.MappedFolder.operator !=(Xltl.MappedFolder? left, Xltl.MappedFolder? right) -> bool
+static Xltl.MappedFolder.operator ==(Xltl.MappedFolder? left, Xltl.MappedFolder? right) -> bool
+static Xltl.RunResult.operator !=(Xltl.RunResult? left, Xltl.RunResult? right) -> bool
+static Xltl.RunResult.operator ==(Xltl.RunResult? left, Xltl.RunResult? right) -> bool
+static Xltl.SandboxOptIn.Enabled.get -> bool
+static Xltl.SandboxOptIn.SkipReason.get -> string?
+static Xltl.WindowsSandbox.StartAsync(Xltl.SandboxOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.WindowsSandbox!>!
+virtual Xltl.LocatorOptions.<Clone>$() -> Xltl.LocatorOptions!
+virtual Xltl.LocatorOptions.EqualityContract.get -> System.Type!
+virtual Xltl.LocatorOptions.Equals(Xltl.LocatorOptions? other) -> bool
+virtual Xltl.LocatorOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ~override Xltl.ElementBounds.Equals(object obj) -> bool
 ~override Xltl.ElementBounds.ToString() -> string

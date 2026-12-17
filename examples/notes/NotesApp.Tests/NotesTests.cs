@@ -6,10 +6,8 @@ public class NotesTests(NotesFixture fixture) : SandboxTest(fixture)
 
     private async Task<Locator> LaunchAsync()
     {
+        // Returns once the app's window is up (SandboxOptions.LaunchTimeout, 30 s by default).
         var app = await Sandbox.LaunchAsync($@"{NotesFixture.GuestDir}\NotesApp.exe");
-        // LaunchAsync returns once the process starts, before its window exists. Give the first window
-        // longer than the default action timeout, then every locator below uses the default.
-        await Expect(app.MainWindow).ToBeVisibleAsync(new AssertOptions { Timeout = TimeSpan.FromSeconds(30) });
         return app.MainWindow;
     }
 

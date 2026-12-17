@@ -131,6 +131,7 @@ public class MainWindowTests(MyAppFixture fixture) : SandboxTest(fixture)
 
 - `SandboxFixture` boots one sandbox for the whole test assembly.
 - `SandboxTest` kills processes your test launched after each test and saves a screenshot to the artifacts folder when one fails.
+- `LaunchAsync` returns once the app shows its first window (up to `SandboxOptions.LaunchTimeout`, 30 s). For a console program or a launcher that exits, pass `waitForWindow: false`.
 - Locators wait until the element is unique, visible, enabled and stable before acting. `Expect(...)` retries until `DefaultTimeout`.
 
 Run:
