@@ -214,6 +214,8 @@ Xltl.SandboxOptions.Setup.get -> System.Func<Xltl.WindowsSandbox!, System.Thread
 Xltl.SandboxOptions.Setup.set -> void
 Xltl.SandboxOptions.StartTimeout.get -> System.TimeSpan
 Xltl.SandboxOptions.StartTimeout.set -> void
+Xltl.SandboxOptions.SetupTimeout.get -> System.TimeSpan
+Xltl.SandboxOptions.SetupTimeout.set -> void
 Xltl.SandboxOptions.Trace.get -> Xltl.TraceMode
 Xltl.SandboxOptions.Trace.set -> void
 Xltl.SandboxOptions.VGpu.get -> bool

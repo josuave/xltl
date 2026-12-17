@@ -105,7 +105,16 @@ internal sealed partial class WsbCli(string executable = "wsb.exe") : ISandboxBa
         using var p = Start(psi);
         var stdout = p.StandardOutput.ReadToEndAsync(ct);
         var stderr = p.StandardError.ReadToEndAsync(ct);
-        await p.WaitForExitAsync(ct);
+        try
+        {
+            await p.WaitForExitAsync(ct);
+        }
+        catch (OperationCanceledException)
+        {
+            // Don't leave a stuck wsb.exe behind after a timeout.
+            try { p.Kill(entireProcessTree: true); } catch (InvalidOperationException) { } catch (Win32Exception) { }
+            throw;
+        }
         return (p.ExitCode, await stdout, await stderr);
     }
 
