@@ -36,9 +36,11 @@ Only one sandbox can run per machine. Close any other sandbox first.
 | `src/Xltl` | Host API: `WindowsSandbox`, `App`, `Locator`, assertions, tracing |
 | `src/Xltl.Agent` | In-sandbox agent (self-contained win-x64 exe, carried inside the `Xltl` package) |
 | `src/Xltl.Xunit` | xUnit v3 fixtures |
+| `src/Xltl.TUnit` | TUnit fixtures |
 | `src/Xltl.Reqnroll` | Reqnroll (Gherkin) hooks |
 | `tests/Xltl.Tests` | Unit tests over a fake agent (run anywhere) |
 | `tests/Xltl.Reqnroll.Tests` | Reqnroll lifecycle tests over a fake sandbox (run anywhere) |
+| `tests/Xltl.TUnit.Tests` | TUnit lifecycle tests over a fake sandbox (run anywhere) |
 | `tests/Xltl.E2E` | Sandbox tests (`XLTL_E2E=1`, Windows only) |
 | `examples/` | Samples, also run as sandbox tests |
 
@@ -48,7 +50,7 @@ The Cairo examples need a Cairo build: `./examples/cairoshell/build-cairo.ps1`, 
 
 ## Public API
 
-`Xltl`, `Xltl.Xunit` and `Xltl.Reqnroll` list their public API in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`. Adding or changing a public member fails the build (RS0016/RS0017) until the file is updated. To update it:
+The packaged libraries (`Xltl`, `Xltl.Xunit`, `Xltl.TUnit`, `Xltl.Reqnroll`) list their public API in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`. Adding or changing a public member fails the build (RS0016/RS0017) until the file is updated. To update it:
 
 ```
 dotnet format analyzers src/Xltl/Xltl.csproj --diagnostics RS0016 --severity warn

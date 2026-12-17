@@ -15,6 +15,7 @@ public sealed class WindowsSandbox : IAsyncDisposable
     private readonly ISandboxBackend _backend;
     private readonly string _stagingDir;
     private bool _disposed;
+    private readonly HashSet<string> _artifactNames = new(StringComparer.OrdinalIgnoreCase);
 
     private WindowsSandbox(string id, ISandboxBackend backend, IAgentConnection agent, SandboxOptions options,
         string stagingDir, string artifactsDir, AgentInfo agentInfo)
@@ -43,6 +44,22 @@ public sealed class WindowsSandbox : IAsyncDisposable
 
     /// <summary>Host folder for traces, screenshots and logs (mapped into the guest). See <see cref="SandboxOptions.ArtifactsPath"/>.</summary>
     public string ArtifactsDirectory { get; }
+
+    /// <summary>
+    /// Makes <paramref name="name"/> file-safe and unique among artifact names used with this sandbox,
+    /// appending " (2)", " (3)"... so no test's trace or screenshot overwrites another's.
+    /// </summary>
+    internal string ReserveArtifactName(string name)
+    {
+        var safe = string.Concat(name.Split(Path.GetInvalidFileNameChars()));
+        if (safe.Length == 0) safe = "test";
+        lock (_artifactNames)
+        {
+            var candidate = safe;
+            for (var i = 2; !_artifactNames.Add(candidate); i++) candidate = $"{safe} ({i})";
+            return candidate;
+        }
+    }
 
     /// <summary>Reads and writes files inside the sandbox.</summary>
     public SandboxFiles Files { get; }

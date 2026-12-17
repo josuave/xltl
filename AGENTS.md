@@ -19,7 +19,7 @@ dotnet test --solution xltl.slnx
 
 - `src/Xltl`: host library (`WindowsSandbox`, `App`, `Locator`, assertions, tracing).
 - `src/Xltl.Agent`: in-sandbox agent (FlaUI/UIA3, gRPC server).
-- `src/Xltl.Xunit`, `src/Xltl.Reqnroll`: test framework integrations.
+- `src/Xltl.Xunit`, `src/Xltl.TUnit`, `src/Xltl.Reqnroll`: test framework integrations. Keep them thin: per-run and per-test lifecycle lives in core (`SandboxSession`, `SandboxTestScope`); `src/Xltl` must not reference any test framework.
 - gRPC contract and generated types stay internal. The public API uses xltl's own types.
 
 ## Commits and pull requests

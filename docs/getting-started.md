@@ -191,7 +191,7 @@ Use a separate test project (don't mix `[Fact]` tests with an assembly fixture a
 { "bindingAssemblies": [ { "assembly": "Xltl.Reqnroll" } ] }
 ```
 
-Supply the sandbox with a factory instead of a fixture, and take `XltlContext` (or `WindowsSandbox`) in your step classes:
+Name a `SandboxSession` subclass (the same base as `SandboxFixture`, so a fixture class works too) instead of an assembly fixture, and take `XltlContext` (or `WindowsSandbox`) in your step classes:
 
 ```csharp
 using Reqnroll;
@@ -200,13 +200,15 @@ using Xltl.Reqnroll;
 [assembly: XltlSandbox(typeof(MyAppSandbox))]
 [assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)] // one sandbox
 
-public sealed class MyAppSandbox : IXltlSandboxFactory
+public sealed class MyAppSandbox : SandboxSession
 {
-    public Task<WindowsSandbox> StartAsync(CancellationToken cancellationToken = default)
+    public override string? SkipReason => SkipUnlessOptedIn;
+
+    protected override SandboxOptions CreateOptions()
     {
         var options = new SandboxOptions();
         options.MappedFolders.Add(new MappedFolder(@"C:\src\MyApp\bin\Release\publish", @"C:\MyApp"));
-        return WindowsSandbox.StartAsync(options, cancellationToken);
+        return options;
     }
 }
 
@@ -233,6 +235,36 @@ public sealed class NoteSteps(XltlContext context)
 - Your own `[BeforeScenario]`/`[AfterScenario]` hooks at the default order run inside xltl's: the context is ready before yours, and the app is still running in yours.
 - Prefer app-specific steps over a page object to a generic "click {string}" vocabulary. See [examples/cairoshell-gherkin](../examples/cairoshell-gherkin).
 
+## TUnit
+
+`Xltl.TUnit` has the same `SandboxFixture` and `SandboxTest` as `Xltl.Xunit`. Reference `Xltl.TUnit` and `TUnit`, share the fixture with `ClassDataSource`, and turn off parallelism (one sandbox per machine):
+
+```csharp
+using Xltl.TUnit;
+
+[assembly: NotInParallel]
+
+public sealed class MyAppFixture : SandboxFixture
+{
+    public override string? SkipReason => SkipUnlessOptedIn;
+    protected override SandboxOptions CreateOptions() => new() { /* same as the xUnit fixture */ };
+}
+
+[ClassDataSource<MyAppFixture>(Shared = SharedType.PerTestSession)]
+public class MainWindowTests(MyAppFixture fixture) : SandboxTest(fixture)
+{
+    [Test]
+    public async Task Opens() => await Sandbox.LaunchAsync(@"C:\MyApp\MyApp.exe");
+}
+```
+
+## Other test frameworks
+
+The runner packages are thin. Everything they do is in the core `Xltl` package, so another framework needs only a few lines:
+
+- `SandboxSession` owns the sandbox for the run: `StartAsync()` (honors `SkipReason`), `Sandbox`, `DisposeAsync()`. Call them from the framework's run-level setup and teardown.
+- `session.BeginTest(name)` starts a test's trace and returns a `SandboxTestScope`. Call `scope.EndAsync(failureMessageOrNull)` when the test ends: it saves the trace and a failure screenshot, then resets the sandbox.
+
 ## Releasing xltl (maintainers)
 
-Push a tag `vX.Y.Z` (for example `v0.1.0-alpha.1`). The [Packages workflow](../.github/workflows/packages.yml) packs `Xltl`, `Xltl.Xunit` and `Xltl.Reqnroll` at that version and pushes them to GitHub Packages with the workflow's `GITHUB_TOKEN`. A manual run pushes `0.0.0-ci.<run>` for trying a branch. Pull requests that touch packaging only pack.
+Push a tag `vX.Y.Z` (for example `v0.1.0-alpha.1`). The [Packages workflow](../.github/workflows/packages.yml) packs `Xltl`, `Xltl.Xunit`, `Xltl.TUnit` and `Xltl.Reqnroll` at that version and pushes them to GitHub Packages with the workflow's `GITHUB_TOKEN`. A manual run pushes `0.0.0-ci.<run>` for trying a branch. Pull requests that touch packaging only pack.

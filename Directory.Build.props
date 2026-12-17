@@ -18,7 +18,7 @@
     <Version Condition="'$(Version)' == ''">0.1.0-dev</Version>
     <!-- Only the libraries under src/ that opt in are packed. -->
     <IsPackable Condition="'$(IsPackable)' == ''">false</IsPackable>
-    <PackageTags>windows-sandbox;ui-testing;uia;flaui;wpf;winforms;e2e;xunit;playwright</PackageTags>
+    <PackageTags>windows-sandbox;ui-testing;uia;flaui;wpf;winforms;e2e;playwright</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
     <Copyright>Copyright (c) xltl contributors</Copyright>

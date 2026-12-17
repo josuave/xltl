@@ -1,14 +1,9 @@
 #nullable enable
-static Xltl.Xunit.SandboxFixture.SkipUnlessOptedIn.get -> string?
-virtual Xltl.Xunit.SandboxFixture.CreateOptions() -> Xltl.SandboxOptions!
-virtual Xltl.Xunit.SandboxFixture.SkipReason.get -> string?
-virtual Xltl.Xunit.SandboxTest.DisposeAsync() -> System.Threading.Tasks.ValueTask
-virtual Xltl.Xunit.SandboxTest.InitializeAsync() -> System.Threading.Tasks.ValueTask
 Xltl.Xunit.SandboxFixture
-Xltl.Xunit.SandboxFixture.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Xltl.Xunit.SandboxFixture.InitializeAsync() -> System.Threading.Tasks.ValueTask
-Xltl.Xunit.SandboxFixture.Sandbox.get -> Xltl.WindowsSandbox!
 Xltl.Xunit.SandboxFixture.SandboxFixture() -> void
 Xltl.Xunit.SandboxTest
 Xltl.Xunit.SandboxTest.Sandbox.get -> Xltl.WindowsSandbox!
 Xltl.Xunit.SandboxTest.SandboxTest(Xltl.Xunit.SandboxFixture! fixture) -> void
+virtual Xltl.Xunit.SandboxTest.DisposeAsync() -> System.Threading.Tasks.ValueTask
+virtual Xltl.Xunit.SandboxTest.InitializeAsync() -> System.Threading.Tasks.ValueTask

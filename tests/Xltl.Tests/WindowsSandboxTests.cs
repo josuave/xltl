@@ -109,7 +109,7 @@ public class WindowsSandboxTests : IDisposable
         Directory.Delete(_artifacts, true);
     }
 
-    private sealed class FakeBackend : ISandboxBackend
+    internal sealed class FakeBackend : ISandboxBackend
     {
         public List<string> Calls { get; } = [];
         public string Config { get; private set; } = "";

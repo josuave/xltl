@@ -16,7 +16,7 @@
   </ItemGroup>
   <!--
     The package carries the published agent (self-contained win-x64) under tools/xltl-agent/.
-    buildTransitive/Xltl.targets copies it next to any project that references Xltl or Xltl.Xunit,
+    buildTransitive/Xltl.targets copies it next to any project that references Xltl or a runner package,
     so SandboxOptions.AgentPath defaults to ./xltl-agent just like in this repo.
   -->
   <PropertyGroup>
@@ -44,5 +44,6 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Xltl.Tests" />
     <InternalsVisibleTo Include="Xltl.Reqnroll.Tests" />
+    <InternalsVisibleTo Include="Xltl.TUnit.Tests" />
   </ItemGroup>
 </Project>

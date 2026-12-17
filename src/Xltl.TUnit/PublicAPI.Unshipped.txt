@@ -1,0 +1,9 @@
+#nullable enable
+Xltl.TUnit.SandboxFixture
+Xltl.TUnit.SandboxFixture.InitializeAsync() -> System.Threading.Tasks.Task!
+Xltl.TUnit.SandboxFixture.SandboxFixture() -> void
+Xltl.TUnit.SandboxTest
+Xltl.TUnit.SandboxTest.Sandbox.get -> Xltl.WindowsSandbox!
+Xltl.TUnit.SandboxTest.SandboxTest(Xltl.TUnit.SandboxFixture! fixture) -> void
+Xltl.TUnit.SandboxTest.XltlAfterTestAsync(TUnit.Core.TestContext! context) -> System.Threading.Tasks.Task!
+Xltl.TUnit.SandboxTest.XltlBeforeTestAsync(TUnit.Core.TestContext! context) -> System.Threading.Tasks.Task!

@@ -20,7 +20,7 @@ public static class XltlReqnroll
 }
 
 /// <summary>
-/// Reqnroll hooks that give scenarios the same lifecycle as <c>SandboxTest</c>:
+/// Reqnroll hooks that give scenarios the same <see cref="SandboxTestScope"/> lifecycle as the other runner integrations:
 /// one sandbox for the whole run, tracing grouped by Gherkin step, a screenshot and
 /// trace zip on failure, and a reset after every scenario.
 /// </summary>
@@ -47,12 +47,12 @@ public sealed class XltlHooks(IObjectContainer container, ScenarioContext scenar
     public const int EarlyOrder = -1_000_000;
 
     private static WindowsSandbox? _sandbox;
+    private static SandboxSession? _session;
     private static Exception? _launchError;
     private static string? _skipReason;
-    private static readonly HashSet<string> UsedArtifactNames = new(StringComparer.OrdinalIgnoreCase);
     private readonly Stack<IDisposable> _stepGroups = new();
     private XltlContext? _context;
-    private TraceMode _traceMode;
+    private SandboxTestScope? _scope;
 
     internal static WindowsSandbox Sandbox =>
         _sandbox ?? throw (_launchError is not null
@@ -73,10 +73,11 @@ public sealed class XltlHooks(IObjectContainer container, ScenarioContext scenar
                 _sandbox = await launch();
                 return;
             }
-            var factory = CreateFactory();
+            _session = CreateSession();
             // An opted-out run (SkipReason set) boots nothing; every scenario skips in BeforeScenario.
-            _skipReason = factory.SkipReason;
-            if (_skipReason is null) _sandbox = await factory.StartAsync();
+            _skipReason = _session.SkipReason;
+            await _session.StartAsync();
+            if (_session.IsRunning) _sandbox = _session.Sandbox;
         }
         catch (Exception e)
         {
@@ -93,11 +94,14 @@ public sealed class XltlHooks(IObjectContainer container, ScenarioContext scenar
         // Reqnroll.xunit.v3 runs AfterTestRun from its generated assembly fixture's DisposeAsync,
         // which awaits this, so the sandbox is stopped before the test process exits.
         var sandbox = _sandbox;
+        var session = _session;
         _sandbox = null;
-        if (sandbox is not null) await sandbox.DisposeAsync();
+        _session = null;
+        if (session is not null) await session.DisposeAsync();
+        else if (sandbox is not null) await sandbox.DisposeAsync();
     }
 
-    /// <summary>Registers <see cref="XltlContext"/> and the sandbox for injection and starts the scenario trace.</summary>
+    /// <summary>Registers <see cref="XltlContext"/> and the sandbox for injection and starts the scenario's <see cref="SandboxTestScope"/>.</summary>
     [BeforeScenario(Order = EarlyOrder)]
     public void BeforeScenario()
     {
@@ -105,9 +109,8 @@ public sealed class XltlHooks(IObjectContainer container, ScenarioContext scenar
         _context = new XltlContext(Sandbox);
         container.RegisterInstanceAs(_context);
         container.RegisterInstanceAs(Sandbox);
-        _traceMode = EffectiveTraceMode(scenario.ScenarioInfo.Tags, Sandbox.Options.Trace);
-        if (_traceMode != TraceMode.Off)
-            Sandbox.Tracing.Start($"{feature.FeatureInfo.Title}: {scenario.ScenarioInfo.Title}");
+        var title = ArtifactName(feature.FeatureInfo.Title, scenario.ScenarioInfo.Title, ExampleValues());
+        _scope = SandboxTestScope.Begin(Sandbox, title, EffectiveTraceMode(scenario.ScenarioInfo.Tags, Sandbox.Options.Trace));
     }
 
     /// <summary>Opens a trace group for the step.</summary>
@@ -130,54 +133,18 @@ public sealed class XltlHooks(IObjectContainer container, ScenarioContext scenar
     [AfterScenario(Order = LateOrder)]
     public async Task AfterScenarioAsync()
     {
-        if (_context is null) return; // Skipped before the sandbox context existed.
+        if (_scope is null) return; // Skipped before the sandbox context existed.
         try
         {
+            while (_stepGroups.TryPop(out var group)) group.Dispose();
             // Undefined/pending steps and binding errors fail the scenario too, sometimes without a TestError.
             var failed = scenario.TestError is not null || scenario.ScenarioExecutionStatus != ScenarioExecutionStatus.OK;
-            var name = UniqueArtifactName(ArtifactName(feature.FeatureInfo.Title, scenario.ScenarioInfo.Title, ExampleValues()));
-            await SaveTraceAsync(name, failed);
-            if (failed)
-            {
-                // Best effort: a broken agent must not hide the real failure or skip the reset.
-                try
-                {
-                    var png = await Sandbox.ScreenshotAsync();
-                    await File.WriteAllBytesAsync(Path.Combine(Sandbox.ArtifactsDirectory, $"{name}.png"), png);
-                }
-                catch (Exception e)
-                {
-                    Console.WriteLine($"xltl: failure screenshot not saved: {e.Message}");
-                }
-            }
+            var failure = failed ? scenario.TestError?.Message ?? $"Scenario {scenario.ScenarioExecutionStatus}." : null;
+            await _scope.EndAsync(failure);
         }
         finally
         {
-            while (_stepGroups.TryPop(out var group)) group.Dispose();
             if (_context is not null) _context.App = null;
-            await Sandbox.ResetAsync();
-        }
-    }
-
-    private async Task SaveTraceAsync(string name, bool failed)
-    {
-        var tracing = Sandbox.Tracing;
-        if (!tracing.IsRecording) return;
-        if (!failed && _traceMode != TraceMode.On)
-        {
-            tracing.Discard();
-            return;
-        }
-        try
-        {
-            var error = failed ? scenario.TestError?.Message ?? $"Scenario {scenario.ScenarioExecutionStatus}." : null;
-            var path = await tracing.StopAsync(Path.Combine(Sandbox.ArtifactsDirectory, $"{name}.trace.zip"), error);
-            Console.WriteLine($"xltl: trace saved to {path}");
-        }
-        catch (Exception e)
-        {
-            tracing.Discard();
-            Console.WriteLine($"xltl: trace not saved: {e.Message}");
         }
     }
 
@@ -198,22 +165,10 @@ public sealed class XltlHooks(IObjectContainer container, ScenarioContext scenar
         return string.Concat(title.Split(Path.GetInvalidFileNameChars()));
     }
 
-    /// <summary>Appends " (2)", " (3)"... when the same name was already used in this run
-    /// (duplicate titles, identical outline rows), so no artifact overwrites another.</summary>
-    internal static string UniqueArtifactName(string name)
-    {
-        lock (UsedArtifactNames)
-        {
-            var candidate = name;
-            for (var i = 2; !UsedArtifactNames.Add(candidate); i++) candidate = $"{name} ({i})";
-            return candidate;
-        }
-    }
-
     private IEnumerable<string> ExampleValues() =>
         scenario.ScenarioInfo.Arguments?.Values.Cast<object?>().Select(v => v?.ToString() ?? "") ?? [];
 
-    private static IXltlSandboxFactory CreateFactory()
+    private static SandboxSession CreateSession()
     {
         var attributes = AppDomain.CurrentDomain.GetAssemblies()
             .Select(a => a.GetCustomAttribute<XltlSandboxAttribute>())
@@ -221,9 +176,9 @@ public sealed class XltlHooks(IObjectContainer container, ScenarioContext scenar
             .ToList();
         return attributes switch
         {
-            [var only] => (IXltlSandboxFactory)Activator.CreateInstance(only.FactoryType)!,
+            [var only] => (SandboxSession)Activator.CreateInstance(only.SessionType)!,
             [] => throw new InvalidOperationException(
-                "No [assembly: XltlSandbox(typeof(...))] attribute found. Add one naming your IXltlSandboxFactory."),
+                "No [assembly: XltlSandbox(typeof(...))] attribute found. Add one naming your SandboxSession subclass."),
             _ => throw new InvalidOperationException(
                 "Multiple XltlSandbox attributes found; exactly one test assembly may own the sandbox."),
         };

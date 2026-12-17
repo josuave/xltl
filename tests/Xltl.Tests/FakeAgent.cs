@@ -57,7 +57,12 @@ internal sealed class FakeAgent : IAgentConnection
             : Task.FromResult(new HelloReply { AgentVersion = Version });
     public Task<RunReply> RunAsync(RunRequest request, CancellationToken ct = default) => Task.FromResult(new RunReply());
     public Task<LaunchReply> LaunchAsync(LaunchRequest request, CancellationToken ct = default) => Task.FromResult(new LaunchReply { ProcessId = 42 });
-    public Task<ResetReply> ResetAsync(CancellationToken ct = default) => Task.FromResult(new ResetReply());
+    public int Resets { get; private set; }
+    public Task<ResetReply> ResetAsync(CancellationToken ct = default)
+    {
+        Resets++;
+        return Task.FromResult(new ResetReply());
+    }
     /// <summary>Bytes returned by Screenshot (empty by default). <see cref="ScreenshotError"/> makes it throw instead.</summary>
     public byte[] Png { get; set; } = [];
     public Exception? ScreenshotError { get; set; }

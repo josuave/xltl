@@ -1,6 +1,6 @@
 name: Packages
 
-# Packs Xltl, Xltl.Xunit and Xltl.Reqnroll (the Xltl package carries the in-sandbox agent).
+# Packs Xltl, Xltl.Xunit, Xltl.TUnit and Xltl.Reqnroll (the Xltl package carries the in-sandbox agent).
 # - Pull requests that touch packaging: pack only, to catch breakage.
 # - Tag vX.Y.Z (e.g. v0.1.0, v0.2.0-alpha.1): pack that version and push to GitHub Packages.
 # - Manual run: pack 0.0.0-ci.<run> and push it, for trying a branch.
@@ -47,7 +47,7 @@ jobs:
       - name: Pack
         shell: bash
         run: |
-          for p in src/Xltl src/Xltl.Xunit src/Xltl.Reqnroll; do
+          for p in src/Xltl src/Xltl.Xunit src/Xltl.TUnit src/Xltl.Reqnroll; do
             dotnet pack "$p" -c Release -o out -p:Version=${{ steps.version.outputs.version }}
           done
 

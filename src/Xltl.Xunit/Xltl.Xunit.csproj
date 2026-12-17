@@ -4,6 +4,7 @@
     <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>Xltl.Xunit</PackageId>
+    <PackageTags>$(PackageTags);xunit</PackageTags>
     <Description>xUnit v3 fixtures for xltl: one Windows Sandbox per test assembly, reset between tests.</Description>
   </PropertyGroup>
   <ItemGroup>
