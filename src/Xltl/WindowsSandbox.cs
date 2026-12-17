@@ -72,7 +72,8 @@ public sealed class WindowsSandbox : IAsyncDisposable
     /// Dispose the result to shut the sandbox down.
     /// </summary>
     /// <exception cref="SandboxException">
-    /// Windows Sandbox is missing or busy (only one can run per machine), or the sandbox did not become ready within <see cref="SandboxOptions.StartTimeout"/>.
+    /// Windows Sandbox is missing or busy (only one can run per machine), the sandbox did not become ready within <see cref="SandboxOptions.StartTimeout"/>
+    /// (the message names the step it was stuck on), or <see cref="SandboxOptions.Setup"/> took longer than <see cref="SandboxOptions.SetupTimeout"/>.
     /// </exception>
     [SupportedOSPlatform("windows")]
     public static Task<WindowsSandbox> StartAsync(SandboxOptions? options = null, CancellationToken cancellationToken = default) =>
@@ -101,13 +102,26 @@ public sealed class WindowsSandbox : IAsyncDisposable
         timeout.CancelAfter(options.StartTimeout);
         var token = timeout.Token;
 
+        // Each start step is logged with a timestamp to artifacts/xltl.log, and a start timeout names the step it was stuck on.
+        var log = Path.Combine(artifacts, "xltl.log");
+        var step = "";
+        void Step(string name)
+        {
+            step = name;
+            try { File.AppendAllText(log, $"{DateTimeOffset.Now:O} {name}{Environment.NewLine}"); } catch (IOException) { }
+        }
+
         IAgentConnection? agent = null;
         try
         {
+            Step("wsb start");
             await backend.StartAsync(id, WsbConfig.Build(options, staging, artifacts), token);
+            Step("wsb connect");
             await backend.ConnectAsync(id, token);
+            Step("waiting for the sandbox's IP address (wsb ip)");
             var ip = await Retry(async () => await backend.GetIpAsync(id, token), token)
                      ?? throw new SandboxException("Sandbox never reported an IP address.");
+            Step($"waiting for the agent at {ip}:{options.AgentPort} to answer");
             agent = connect(new Uri($"http://{ip}:{options.AgentPort}"), secret);
             var hello = await Retry(async () =>
             {
@@ -122,17 +136,36 @@ public sealed class WindowsSandbox : IAsyncDisposable
                 throw new SandboxException($"Agent version {hello.AgentVersion} does not match host {HostVersion.Current}.");
 
             var sandbox = new WindowsSandbox(id, backend, agent, options, staging, artifacts, AgentInfo.From(hello));
-            if (options.Setup is not null) await options.Setup(sandbox);
+            Step("agent ready");
+            if (options.Setup is not null)
+            {
+                Step("SandboxOptions.Setup");
+                try
+                {
+                    await options.Setup(sandbox).WaitAsync(options.SetupTimeout, ct);
+                }
+                catch (TimeoutException)
+                {
+                    throw new SandboxException(
+                        $"SandboxOptions.Setup did not finish within {options.SetupTimeout}. Raise SandboxOptions.SetupTimeout " +
+                        $"for slow installers, or pass a timeout to the RunAsync calls inside it. Start log: {log}");
+                }
+                Step("setup done");
+            }
             return sandbox;
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
+            var stuck = step;
+            Step("start timed out, stopping the sandbox");
             await SafeStop(backend, id, agent);
             DeleteQuietly(staging);
-            throw new SandboxException($"Sandbox did not become ready within {options.StartTimeout}.");
+            throw new SandboxException(
+                $"Sandbox did not become ready within {options.StartTimeout} (stuck at: {stuck}). Start log: {log}");
         }
-        catch
+        catch (Exception e)
         {
+            Step($"start failed at '{step}': {e.GetType().Name}: {e.Message}");
             await SafeStop(backend, id, agent);
             DeleteQuietly(staging);
             throw;
@@ -228,10 +261,15 @@ public sealed class WindowsSandbox : IAsyncDisposable
         try { Directory.Delete(dir, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 
+    /// <summary>Upper bound on stopping the sandbox, so a stuck <c>wsb stop</c> can't hang test cleanup forever.</summary>
+    internal static TimeSpan StopTimeout { get; set; } = TimeSpan.FromMinutes(1);
+
     private static async Task SafeStop(ISandboxBackend backend, string id, IAgentConnection? agent)
     {
         if (agent is not null) await agent.DisposeAsync();
-        try { await backend.StopAsync(id, CancellationToken.None); }
+        using var cts = new CancellationTokenSource(StopTimeout);
+        try { await backend.StopAsync(id, cts.Token).WaitAsync(cts.Token); }
+        catch (OperationCanceledException) { Trace.TraceWarning($"xltl: stopping sandbox {id} took longer than {StopTimeout}; gave up. Close its window by hand."); }
         catch (Exception e) { Trace.TraceWarning($"xltl: failed to stop sandbox {id}: {e.Message}"); }
     }
 

@@ -57,7 +57,10 @@ public sealed class SandboxOptions
     /// <summary>Default timeout for locator actions and Expect assertions.</summary>
     public TimeSpan DefaultTimeout { get; set; } = TimeSpan.FromSeconds(5);
 
-    /// <summary>Runs once after the agent is ready (install MSI/MSIX, seed registry, ...).</summary>
+    /// <summary>Max time for <see cref="Setup"/>. Default 10 minutes. Separate from <see cref="StartTimeout"/> because installers can be slow.</summary>
+    public TimeSpan SetupTimeout { get; set; } = TimeSpan.FromMinutes(10);
+
+    /// <summary>Runs once after the agent is ready (install MSI/MSIX, seed registry, ...). Bounded by <see cref="SetupTimeout"/>.</summary>
     public Func<WindowsSandbox, Task>? Setup { get; set; }
 
     /// <summary>When the test integrations save a trace zip to <see cref="WindowsSandbox.ArtifactsDirectory"/>. Default <see cref="TraceMode.RetainOnFailure"/>.</summary>

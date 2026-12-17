@@ -109,13 +109,76 @@ public class WindowsSandboxTests : IDisposable
         Directory.Delete(_artifacts, true);
     }
 
+    [Fact]
+    public async Task Start_timeout_names_the_stuck_step_and_logs_it()
+    {
+        var backend = new FakeBackend { HangOn = "ip" };
+        var o = Options();
+        o.StartTimeout = TimeSpan.FromMilliseconds(300);
+
+        var ex = await Assert.ThrowsAsync<SandboxException>(() => WindowsSandbox.StartAsync(o, backend, (_, _) => new FakeAgent(), default));
+
+        Assert.Contains("stuck at: waiting for the sandbox's IP address", ex.Message);
+        Assert.Equal("stop", backend.Calls[^1]);
+        var log = File.ReadAllText(Path.Combine(_artifacts, "xltl.log"));
+        Assert.Contains("wsb start", log);
+        Assert.Contains("start timed out", log);
+    }
+
+    [Fact]
+    public async Task Setup_that_never_finishes_times_out_with_a_clear_message()
+    {
+        var backend = new FakeBackend();
+        var o = Options();
+        o.SetupTimeout = TimeSpan.FromMilliseconds(200);
+        o.Setup = _ => Task.Delay(Timeout.Infinite, TestContext.Current.CancellationToken);
+
+        var ex = await Assert.ThrowsAsync<SandboxException>(() => WindowsSandbox.StartAsync(o, backend, (_, _) => new FakeAgent(), default));
+
+        Assert.Contains("SandboxOptions.Setup did not finish", ex.Message);
+        Assert.Equal("stop", backend.Calls[^1]);
+    }
+
+    [Fact]
+    public async Task Stuck_stop_does_not_hang_dispose()
+    {
+        var backend = new FakeBackend();
+        var before = WindowsSandbox.StopTimeout;
+        WindowsSandbox.StopTimeout = TimeSpan.FromMilliseconds(200);
+        try
+        {
+            var sbx = await WindowsSandbox.StartAsync(Options(), backend, (_, _) => new FakeAgent(), default);
+            backend.HangOn = "stop";
+            await sbx.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            Assert.Equal("stop", backend.Calls[^1]);
+        }
+        finally
+        {
+            WindowsSandbox.StopTimeout = before;
+        }
+    }
+
     internal sealed class FakeBackend : ISandboxBackend
     {
         public List<string> Calls { get; } = [];
         public string Config { get; private set; } = "";
-        public Task StartAsync(string id, string configXml, CancellationToken ct) { Calls.Add("start"); Config = configXml; return Task.CompletedTask; }
-        public Task ConnectAsync(string id, CancellationToken ct) { Calls.Add("connect"); return Task.CompletedTask; }
-        public Task<string?> GetIpAsync(string id, CancellationToken ct) { Calls.Add("ip"); return Task.FromResult<string?>("172.20.0.2"); }
-        public Task StopAsync(string id, CancellationToken ct) { Calls.Add("stop"); return Task.CompletedTask; }
+        /// <summary>Call name ("start", "connect", "ip", "stop") that never returns, ignoring cancellation, like a stuck wsb.exe.</summary>
+        public string? HangOn { get; set; }
+
+        private Task Do(string call)
+        {
+            Calls.Add(call);
+            return HangOn == call ? new TaskCompletionSource().Task : Task.CompletedTask;
+        }
+
+        public Task StartAsync(string id, string configXml, CancellationToken ct) { Config = configXml; return Do("start"); }
+        public Task ConnectAsync(string id, CancellationToken ct) => Do("connect");
+        public async Task<string?> GetIpAsync(string id, CancellationToken ct)
+        {
+            if (HangOn == "ip") { Calls.Add("ip"); await Task.Delay(Timeout.Infinite, ct); }
+            await Do("ip");
+            return "172.20.0.2";
+        }
+        public Task StopAsync(string id, CancellationToken ct) => Do("stop");
     }
 }
