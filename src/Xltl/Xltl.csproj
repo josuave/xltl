@@ -2,6 +2,8 @@
   <PropertyGroup>
     <TargetFrameworks>$(XltlLibraryTfms)</TargetFrameworks>
     <RootNamespace>Xltl</RootNamespace>
+    <!-- Dispatch.cs calls IDispatch::Invoke on a specific interface of Visual Studio automation objects. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsPackable>true</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>Xltl</PackageId>

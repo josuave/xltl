@@ -42,15 +42,16 @@ public sealed class VisualStudioAttacher : IDebuggerAttacher
             return false;
         }
 
-        dynamic debugger = dte.Debugger;
-        dynamic transport = FindNoAuthTransport(debugger.Transports)
+        // Transports and GetProcesses are on Debugger2, which the Debugger object's default IDispatch does not expose.
+        object debugger = dte.Debugger;
+        dynamic transport = FindNoAuthTransport(Dispatch.Get(debugger, Dispatch.Debugger2, Dispatch.Debugger2Transports)!)
             ?? throw new InvalidOperationException("Visual Studio has no 'Remote (no authentication)' connection type.");
-        dynamic processes = debugger.GetProcesses(transport, target.RemoteDebuggerAddress);
+        dynamic processes = Dispatch.Call(debugger, Dispatch.Debugger2, Dispatch.Debugger2GetProcesses, (object)transport, target.RemoteDebuggerAddress)!;
         for (var i = 1; i <= (int)processes.Count; i++)
         {
             dynamic process = processes.Item(i);
             if ((int)process.ProcessID != target.ProcessId) continue;
-            if (Engines is { Count: > 0 } engines) process.Attach2(engines.ToArray());
+            if (Engines is { Count: > 0 } engines) Dispatch.Call((object)process, Dispatch.Process2, Dispatch.Process2Attach2, engines.ToArray());
             else process.Attach();
             target.Sandbox.Log($"xltl: Visual Studio attached to {target.FileName} (process {target.ProcessId}) at {target.RemoteDebuggerAddress}.");
             return true;
