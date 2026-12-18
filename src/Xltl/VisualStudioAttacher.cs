@@ -35,40 +35,31 @@ public sealed class VisualStudioAttacher : IDebuggerAttacher
     [SupportedOSPlatform("windows")]
     private bool Attach(DebugTarget target)
     {
-        dynamic? dte = Dte.Find();
+        // Late-bound through each member's own interface: dynamic binds to the default IDispatch, which hides
+        // Debugger2 members and, on some VS collections, has no type info at all.
+        var dte = Dte.Find();
         if (dte is null)
         {
             target.Sandbox.Log("xltl: no running Visual Studio found to attach with.");
             return false;
         }
 
-        // Transports and GetProcesses are on Debugger2, which the Debugger object's default IDispatch does not expose.
-        object debugger = dte.Debugger;
-        dynamic transport = FindNoAuthTransport(Dispatch.Get(debugger, Dispatch.Debugger2, Dispatch.Debugger2Transports)!)
+        var debugger = Dispatch.Get(dte, Dispatch.Dte, Dispatch.DteDebugger)!;
+        var transports = Dispatch.Get(debugger, Dispatch.Debugger2, Dispatch.Debugger2Transports)!;
+        var transport = Dispatch.Items(transports, Dispatch.Transports).FirstOrDefault(t =>
+                ((string?)Dispatch.Get(t, Dispatch.Transport, Dispatch.TransportName) ?? "").Contains("no authentication", StringComparison.OrdinalIgnoreCase))
             ?? throw new InvalidOperationException("Visual Studio has no 'Remote (no authentication)' connection type.");
-        dynamic processes = Dispatch.Call(debugger, Dispatch.Debugger2, Dispatch.Debugger2GetProcesses, (object)transport, target.RemoteDebuggerAddress)!;
-        for (var i = 1; i <= (int)processes.Count; i++)
+        var processes = Dispatch.Call(debugger, Dispatch.Debugger2, Dispatch.Debugger2GetProcesses, transport, target.RemoteDebuggerAddress)!;
+        foreach (var process in Dispatch.Items(processes, Dispatch.Processes))
         {
-            dynamic process = processes.Item(i);
-            if ((int)process.ProcessID != target.ProcessId) continue;
-            if (Engines is { Count: > 0 } engines) Dispatch.Call((object)process, Dispatch.Process2, Dispatch.Process2Attach2, engines.ToArray());
-            else process.Attach();
+            if ((int)Dispatch.Get(process, Dispatch.Process, Dispatch.ProcessId)! != target.ProcessId) continue;
+            if (Engines is { Count: > 0 } engines) Dispatch.Call(process, Dispatch.Process2, Dispatch.Process2Attach2, engines.ToArray());
+            else Dispatch.Call(process, Dispatch.Process, Dispatch.ProcessAttach);
             target.Sandbox.Log($"xltl: Visual Studio attached to {target.FileName} (process {target.ProcessId}) at {target.RemoteDebuggerAddress}.");
             return true;
         }
         target.Sandbox.Log($"xltl: msvsmon at {target.RemoteDebuggerAddress} does not list process {target.ProcessId}; it may have exited.");
         return false;
-    }
-
-    private static dynamic? FindNoAuthTransport(dynamic transports)
-    {
-        for (var i = 1; i <= (int)transports.Count; i++)
-        {
-            dynamic t = transports.Item(i);
-            string name = t.Name;
-            if (name.Contains("no authentication", StringComparison.OrdinalIgnoreCase)) return t;
-        }
-        return null;
     }
 
     private T RetryWhileBusy<T>(Func<T> call, CancellationToken ct)
@@ -112,10 +103,9 @@ public sealed class VisualStudioAttacher : IDebuggerAttacher
         string? fromDte = null;
         try
         {
-            dynamic? dte = Dte.Find();
-            if (dte is not null) fromDte = Path.GetDirectoryName((string)dte.FullName);
+            if (Dte.Find() is { } dte) fromDte = Path.GetDirectoryName((string)Dispatch.Get(dte, Dispatch.Dte, Dispatch.DteFullName)!);
         }
-        catch (Exception e) when (e is COMException or InvalidCastException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { }
+        catch (Exception e) when (e is COMException or InvalidCastException) { }
         if (fromDte is not null) yield return fromDte;
         if (VsWhereInstallPath() is { } install) yield return Path.Combine(install, "Common7", "IDE");
     }
@@ -151,9 +141,10 @@ public sealed class VisualStudioAttacher : IDebuggerAttacher
             {
                 try
                 {
-                    dynamic processes = ((dynamic)dte).Debugger.DebuggedProcesses;
-                    for (var i = 1; i <= (int)processes.Count; i++)
-                        if ((int)processes.Item(i).ProcessID == self) return dte;
+                    var debugger = Dispatch.Get(dte, Dispatch.Dte, Dispatch.DteDebugger)!;
+                    var processes = Dispatch.Get(debugger, Dispatch.Debugger, Dispatch.DebuggerDebuggedProcesses)!;
+                    if (Dispatch.Items(processes, Dispatch.Processes).Any(p => (int)Dispatch.Get(p, Dispatch.Process, Dispatch.ProcessId)! == self))
+                        return dte;
                 }
                 catch (COMException) { }
             }

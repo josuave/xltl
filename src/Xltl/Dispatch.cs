@@ -10,12 +10,34 @@ namespace Xltl;
 [SupportedOSPlatform("windows")]
 internal static unsafe class Dispatch
 {
-    // EnvDTE80 interface ids and dispatch ids (from Microsoft.VisualStudio.Interop).
+    // EnvDTE / EnvDTE80 interface ids and dispatch ids (from Microsoft.VisualStudio.Interop).
+    public static readonly Guid Dte = new("04A72314-32E9-48E2-9B87-A63603454F3E");
+    public const int DteFullName = 226;
+    public const int DteDebugger = 244;
+    public static readonly Guid Debugger = new("338FB9A0-BAE5-11D2-8AD1-00C04F79E479");
+    public const int DebuggerDebuggedProcesses = 112;
     public static readonly Guid Debugger2 = new("8B5E2BFD-4642-4EFE-8AF4-0B2DA9AAA23C");
     public const int Debugger2Transports = 1101;
     public const int Debugger2GetProcesses = 1003;
+    public static readonly Guid Processes = new("9F379969-5EAC-4A54-B2BC-6946CFFB56EF");
+    public static readonly Guid Process = new("5C5A0070-F396-4E37-A82A-1B767E272DF9");
+    public const int ProcessAttach = 1;
+    public const int ProcessId = 100;
     public static readonly Guid Process2 = new("95AC1923-6EAA-427C-B43E-6274A8CA6C95");
     public const int Process2Attach2 = 1001;
+    public static readonly Guid Transports = new("EA47C3D9-FD41-4402-BDC6-7F07D0C8E3FC");
+    public static readonly Guid Transport = new("C977EAED-9E6C-4122-9D28-9D5EAE2BDC33");
+    public const int TransportName = 100;
+    // Every EnvDTE collection: Item(index) is DISPID 0, Count is 3.
+    public const int CollectionItem = 0;
+    public const int CollectionCount = 3;
+
+    /// <summary>Items of an EnvDTE collection (1-based Item/Count) through the collection interface <paramref name="iid"/>.</summary>
+    public static IEnumerable<object> Items(object collection, Guid iid)
+    {
+        var count = (int)Get(collection, iid, CollectionCount)!;
+        for (var i = 1; i <= count; i++) yield return Call(collection, iid, CollectionItem, i)!;
+    }
 
     private const ushort Method = 1;
     private const ushort PropertyGet = 2;
