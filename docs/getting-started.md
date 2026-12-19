@@ -162,6 +162,37 @@ await Sandbox.Tracing.StopAsync("checkout.trace.zip");
 
 `Tracing.Screenshots = false` keeps timings and results but skips screenshots. `FillAsync`/`TypeAsync` text is stored in the trace, so don't trace secrets you type.
 
+## Debugging the app under test
+
+Debug a test in Visual Studio and breakpoints in your app's code hit too, even though the app runs in the sandbox. While a debugger is attached to the test process, xltl maps Visual Studio's Remote Tools into the sandbox (read-only), starts `msvsmon.exe` there, and after each `LaunchAsync` has that Visual Studio attach to the new process over "Remote (no authentication)".
+
+- `XLTL_DEBUG=1` turns it on without a debugger on the tests (it then uses the only running Visual Studio); `XLTL_DEBUG=0` turns it off.
+- Remote Tools come from the Visual Studio debugging the tests, else the newest install. Set `SandboxOptions.Debugging.RemoteToolsPath` to the `Remote Debugger\x64` folder of a standalone Remote Tools install. Its version must match your IDE.
+- Code that runs before the attach finishes (the first lines of `Main`) can run before breakpoints bind.
+- msvsmon runs without authentication. Only the sandbox's own subnet, which includes your machine, can reach it, and the sandbox is thrown away afterwards.
+
+Everything is pluggable through `SandboxOptions.Debugging`:
+
+```csharp
+protected override SandboxOptions CreateOptions()
+{
+    var options = new SandboxOptions();
+    // When to set up remote debugging at all (default: debugger attached, or XLTL_DEBUG).
+    options.Debugging.Enabled = () => DebugOptions.IsRequested() || Environment.GetEnvironmentVariable("CI_DEBUG") == "1";
+    // Which launches to attach to (default: all).
+    options.Debugging.ShouldAttach = target => target.FileName.EndsWith("MyApp.exe");
+    // How to attach. Tried in order until one returns true.
+    options.Debugging.Attachers.Insert(0, DebuggerAttacher.When(
+        target => Environment.GetEnvironmentVariable("MY_IDE") is not null,
+        DebuggerAttacher.Create(async (target, ct) => await MyIde.AttachAsync(target.RemoteDebuggerAddress, target.ProcessId, ct))));
+    // Last resort: log the address and process id, then wait until you attach by hand.
+    options.Debugging.Attachers.Add(DebuggerAttacher.WaitForManualAttach(TimeSpan.FromMinutes(2)));
+    return options;
+}
+```
+
+Implement `IDebuggerAttacher` for anything bigger. `Sandbox.AttachDebuggerAsync(processId)` attaches to a process your app started itself, and `Sandbox.IsDebuggerAttachedAsync(processId)` checks from inside the sandbox. What happened is logged to `xltl.log` in the artifacts folder and to the debugger's Output window.
+
 ## Opt-in sandbox suites
 
 To keep sandbox tests from running on machines without Windows Sandbox, override `SkipReason => SkipUnlessOptedIn` in your `SandboxFixture`. No sandbox boots and every `SandboxTest` skips until `XLTL_E2E=1`.
