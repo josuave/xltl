@@ -35,8 +35,7 @@ public sealed class VisualStudioAttacher : IDebuggerAttacher
     [SupportedOSPlatform("windows")]
     private bool Attach(DebugTarget target)
     {
-        // Late-bound through each member's own interface: dynamic binds to the default IDispatch, which hides
-        // Debugger2 members and, on some VS collections, has no type info at all.
+        // Early-bound (see VsInterop): late binding fails on some Visual Studio automation objects.
         var dte = Dte.Find();
         if (dte is null)
         {
@@ -44,17 +43,23 @@ public sealed class VisualStudioAttacher : IDebuggerAttacher
             return false;
         }
 
-        var debugger = Dispatch.Get(dte, Dispatch.Dte, Dispatch.DteDebugger)!;
-        var transports = Dispatch.Get(debugger, Dispatch.Debugger2, Dispatch.Debugger2Transports)!;
-        var transport = Dispatch.Items(transports, Dispatch.Transports).FirstOrDefault(t =>
-                ((string?)Dispatch.Get(t, Dispatch.Transport, Dispatch.TransportName) ?? "").Contains("no authentication", StringComparison.OrdinalIgnoreCase))
-            ?? throw new InvalidOperationException("Visual Studio has no 'Remote (no authentication)' connection type.");
-        var processes = Dispatch.Call(debugger, Dispatch.Debugger2, Dispatch.Debugger2GetProcesses, transport, target.RemoteDebuggerAddress)!;
-        foreach (var process in Dispatch.Items(processes, Dispatch.Processes))
+        var debugger = (VsInterop.Debugger2)dte.get_Debugger();
+        var transports = debugger.get_Transports();
+        VsInterop.Transport? transport = null;
+        for (var i = 1; i <= transports.get_Count() && transport is null; i++)
         {
-            if ((int)Dispatch.Get(process, Dispatch.Process, Dispatch.ProcessId)! != target.ProcessId) continue;
-            if (Engines is { Count: > 0 } engines) Dispatch.Call(process, Dispatch.Process2, Dispatch.Process2Attach2, engines.ToArray());
-            else Dispatch.Call(process, Dispatch.Process, Dispatch.ProcessAttach);
+            var t = transports.Item(i);
+            if (t.get_Name().Contains("no authentication", StringComparison.OrdinalIgnoreCase)) transport = t;
+        }
+        if (transport is null) throw new InvalidOperationException("Visual Studio has no 'Remote (no authentication)' connection type.");
+
+        var processes = debugger.GetProcesses(transport, target.RemoteDebuggerAddress);
+        for (var i = 1; i <= processes.get_Count(); i++)
+        {
+            var process = (VsInterop.Process2)processes.Item(i);
+            if (process.get_ProcessID() != target.ProcessId) continue;
+            if (Engines is { Count: > 0 } engines) process.Attach2(engines.ToArray());
+            else process.Attach();
             target.Sandbox.Log($"xltl: Visual Studio attached to {target.FileName} (process {target.ProcessId}) at {target.RemoteDebuggerAddress}.");
             return true;
         }
@@ -103,7 +108,7 @@ public sealed class VisualStudioAttacher : IDebuggerAttacher
         string? fromDte = null;
         try
         {
-            if (Dte.Find() is { } dte) fromDte = Path.GetDirectoryName((string)Dispatch.Get(dte, Dispatch.Dte, Dispatch.DteFullName)!);
+            if (Dte.Find() is { } dte) fromDte = Path.GetDirectoryName(dte.get_FullName());
         }
         catch (Exception e) when (e is COMException or InvalidCastException) { }
         if (fromDte is not null) yield return fromDte;
@@ -133,7 +138,7 @@ public sealed class VisualStudioAttacher : IDebuggerAttacher
     private static class Dte
     {
         /// <summary>The instance debugging this process; with none, the only running instance.</summary>
-        public static object? Find()
+        public static VsInterop.DTE? Find()
         {
             var all = All();
             var self = Environment.ProcessId;
@@ -141,19 +146,18 @@ public sealed class VisualStudioAttacher : IDebuggerAttacher
             {
                 try
                 {
-                    var debugger = Dispatch.Get(dte, Dispatch.Dte, Dispatch.DteDebugger)!;
-                    var processes = Dispatch.Get(debugger, Dispatch.Debugger, Dispatch.DebuggerDebuggedProcesses)!;
-                    if (Dispatch.Items(processes, Dispatch.Processes).Any(p => (int)Dispatch.Get(p, Dispatch.Process, Dispatch.ProcessId)! == self))
-                        return dte;
+                    var processes = ((VsInterop.Debugger2)dte.get_Debugger()).get_DebuggedProcesses();
+                    for (var i = 1; i <= processes.get_Count(); i++)
+                        if (((VsInterop.Process2)processes.Item(i)).get_ProcessID() == self) return dte;
                 }
-                catch (COMException) { }
+                catch (Exception e) when (e is COMException or InvalidCastException) { }
             }
             return all.Count == 1 ? all[0] : null;
         }
 
-        private static List<object> All()
+        private static List<VsInterop.DTE> All()
         {
-            var found = new List<object>();
+            var found = new List<VsInterop.DTE>();
             if (GetRunningObjectTable(0, out var rot) != 0 || CreateBindCtx(0, out var ctx) != 0) return found;
             rot.EnumRunning(out var monikers);
             var one = new IMoniker[1];
@@ -163,7 +167,7 @@ public sealed class VisualStudioAttacher : IDebuggerAttacher
                 {
                     one[0].GetDisplayName(ctx, null, out var name);
                     if (!name.StartsWith("!VisualStudio.DTE.", StringComparison.Ordinal)) continue;
-                    if (rot.GetObject(one[0], out var dte) == 0) found.Add(dte);
+                    if (rot.GetObject(one[0], out var dte) == 0 && dte is VsInterop.DTE typed) found.Add(typed);
                 }
                 catch (COMException) { }
             }
