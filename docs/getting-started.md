@@ -11,36 +11,15 @@ For a complete working version of everything below, see [examples/notes](../exam
 - Only one sandbox can run per machine, so tests on one machine run one after another.
 - Real input and screenshots need an unlocked session and a visible, not minimized, sandbox window. On a CI runner, use an interactive (auto-logon) session, not a service.
 
-## 2. Package feed
+## 2. Packages
 
-The packages are on the GitHub Packages feed of `josuave`. GitHub Packages needs a token for NuGet even when the package is public, so you need a GitHub token with `read:packages`:
-
-- Locally: a [classic personal access token](https://github.com/settings/tokens/new?scopes=read:packages) with `read:packages`.
-- In GitHub Actions: `secrets.GITHUB_TOKEN` works once the package grants your repository access (package page > Package settings > Manage Actions access).
-
-Add a `nuget.config` next to your solution:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
-  <packageSources>
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="xltl" value="https://nuget.pkg.github.com/josuave/index.json" />
-  </packageSources>
-  <packageSourceMapping>
-    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
-    <packageSource key="xltl"><package pattern="Xltl*" /></packageSource>
-  </packageSourceMapping>
-</configuration>
-```
-
-Then store the credentials once, outside the repo:
+The packages are on [nuget.org](https://www.nuget.org/packages?q=Xltl). They're previews for now, so include prereleases:
 
 ```
-dotnet nuget update source xltl --username <github-user> --password <token> --store-password-in-clear-text
+dotnet add package Xltl.Xunit --prerelease
 ```
 
-In Actions, do the same in a step before restore with `--password ${{ secrets.GITHUB_TOKEN }}` (and `permissions: packages: read`).
+Pick `Xltl.TUnit` or `Xltl.Reqnroll` instead for those frameworks, or `Xltl` alone for another one.
 
 ## 3. Test project
 
@@ -298,4 +277,4 @@ The runner packages are thin. Everything they do is in the core `Xltl` package, 
 
 ## Releasing xltl (maintainers)
 
-Push a tag `vX.Y.Z` (for example `v0.1.0-alpha.1`). The [Packages workflow](../.github/workflows/packages.yml) packs `Xltl`, `Xltl.Xunit`, `Xltl.TUnit` and `Xltl.Reqnroll` at that version and pushes them to GitHub Packages with the workflow's `GITHUB_TOKEN`. A manual run pushes `0.0.0-ci.<run>` for trying a branch. Pull requests that touch packaging only pack.
+Push a tag `vX.Y.Z` (for example `v0.1.0-alpha.1`). The [Packages workflow](../.github/workflows/packages.yml) packs `Xltl`, `Xltl.Xunit`, `Xltl.TUnit` and `Xltl.Reqnroll` at that version and pushes them to nuget.org (Trusted Publishing, through the `nuget` environment) and to GitHub Packages. A manual run pushes `0.0.0-ci.<run>` to GitHub Packages only, for trying a branch. Pull requests that touch packaging only pack.

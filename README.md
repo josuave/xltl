@@ -9,6 +9,7 @@
 [![CI](https://github.com/josuave/xltl/actions/workflows/ci.yml/badge.svg)](https://github.com/josuave/xltl/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![.NET](https://img.shields.io/badge/.NET-10%20%7C%2011-512BD4)
+[![NuGet](https://img.shields.io/nuget/vpre/Xltl?label=nuget)](https://www.nuget.org/packages/Xltl)
 ![Status](https://img.shields.io/badge/status-preview-orange)
 
 [Quick start](#quick-start) •
@@ -77,7 +78,11 @@ wsb --version                                                                   
 | `Xltl.Reqnroll` | Gherkin `.feature` files with Reqnroll. |
 | `Xltl` | The core API. `SandboxSession` and `SandboxTestScope` give any other test framework the same lifecycle. |
 
-The packages are on GitHub Packages for now, which needs a GitHub token even for public packages. The [getting started guide](docs/getting-started.md) walks through the feed, a test project and your first test.
+```
+dotnet add package Xltl.Xunit --prerelease
+```
+
+The [getting started guide](docs/getting-started.md) walks through a test project and your first test.
 
 **3. Run.** `dotnet test`. A sandbox window opens, your tests drive the app, and the sandbox goes away when the run ends.
 
