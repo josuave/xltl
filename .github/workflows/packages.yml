@@ -2,8 +2,8 @@ name: Packages
 
 # Packs Xltl, Xltl.Xunit, Xltl.TUnit and Xltl.Reqnroll (the Xltl package carries the in-sandbox agent).
 # - Pull requests that touch packaging: pack only, to catch breakage.
-# - Tag vX.Y.Z (e.g. v0.1.0, v0.2.0-alpha.1): pack that version and push to nuget.org and GitHub Packages.
-# - Manual run: pack 0.0.0-ci.<run> and push it to GitHub Packages only, for trying a branch.
+# - Tag vX.Y.Z (e.g. v0.1.0, v0.2.0-alpha.1): pack that version and push to nuget.org.
+# - Manual run: pack 0.0.0-ci.<run> as a downloadable artifact, for trying a branch.
 #
 # nuget.org uses Trusted Publishing (no stored API key): a policy on nuget.org trusts this repo + this
 # workflow file + the `nuget` environment. NUGET_USER is the nuget.org profile name (an Actions secret).
@@ -20,7 +20,7 @@ on:
       - '.github/workflows/packages.yml'
   workflow_dispatch:
 
-# Only the publish jobs (never run for PRs) can write packages.
+# Only the nuget job (tags only) gets an OIDC token to publish.
 permissions:
   contents: read
 
@@ -58,30 +58,6 @@ jobs:
         with:
           name: nupkgs
           path: out/*.nupkg
-
-  publish:
-    needs: pack
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: nupkgs
-          path: out
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
-      - name: Push to GitHub Packages
-        run: |
-          for f in out/*.nupkg; do
-            dotnet nuget push "$f" \
-              --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
-              --api-key "${{ secrets.GITHUB_TOKEN }}" \
-              --skip-duplicate
-          done
 
   nuget:
     needs: pack
