@@ -277,4 +277,4 @@ The runner packages are thin. Everything they do is in the core `Xltl` package, 
 
 ## Releasing xltl (maintainers)
 
-Push a tag `vX.Y.Z` (for example `v0.1.0-alpha.1`). The [Packages workflow](../.github/workflows/packages.yml) packs `Xltl`, `Xltl.Xunit`, `Xltl.TUnit` and `Xltl.Reqnroll` at that version and pushes them to nuget.org (Trusted Publishing, through the `nuget` environment) and to GitHub Packages. A manual run pushes `0.0.0-ci.<run>` to GitHub Packages only, for trying a branch. Pull requests that touch packaging only pack.
+Push a tag `vX.Y.Z` (for example `v0.1.0-alpha.1`). The [Packages workflow](../.github/workflows/packages.yml) packs `Xltl`, `Xltl.Xunit`, `Xltl.TUnit` and `Xltl.Reqnroll` at that version and pushes them to nuget.org (Trusted Publishing, through the `nuget` environment). A manual run packs `0.0.0-ci.<run>` as a downloadable artifact, for trying a branch. Pull requests that touch packaging only pack.
