@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(XltlLibraryTfms)</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+    <DefineConstants Condition="'$(TargetFramework)' == '$(XltlTfm)'">$(DefineConstants);XLTL_PRIMARY_TFM</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Xltl.Mcp\Xltl.Mcp.csproj" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <!-- The stdio E2E test starts the server from this folder; it looks for the agent next to itself. -->
+  <Import Project="..\..\build\XltlAgent.targets" />
+</Project>
