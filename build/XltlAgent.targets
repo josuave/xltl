@@ -2,6 +2,7 @@
   <!--
     Import from a sandbox test project: publishes Xltl.Agent and copies it next to the tests,
     so SandboxOptions.AgentPath can default to ./xltl-agent.
+    Multi-targeted importers pass their TargetFramework down; it is removed so the agent keeps its own (-windows).
     Every importer publishes with the same global properties to one shared folder, so in a solution
     build MSBuild publishes the agent once instead of racing several publishes over its obj folder.
   -->
@@ -12,9 +13,9 @@
   <Target Name="PublishXltlAgent" AfterTargets="Build" Condition="'$(OS)' == 'Windows_NT'">
     <!-- The agent is not referenced, so restoring the tests skips it. Restore it in its own evaluation first. -->
     <MSBuild Projects="$(XltlAgentProject)" Targets="Restore"
-             Properties="Configuration=$(Configuration);XltlAgentRestore=true" />
+             Properties="Configuration=$(Configuration);XltlAgentRestore=true" RemoveProperties="TargetFramework;RuntimeIdentifier" />
     <MSBuild Projects="$(XltlAgentProject)" Targets="Publish"
-             Properties="Configuration=$(Configuration);PublishDir=$(XltlAgentPublishDir)" />
+             Properties="Configuration=$(Configuration);PublishDir=$(XltlAgentPublishDir)" RemoveProperties="TargetFramework;RuntimeIdentifier" />
     <ItemGroup>
       <_XltlAgentFile Include="$(XltlAgentPublishDir)**\*" />
     </ItemGroup>
