@@ -377,3 +377,36 @@ static Xltl.DebugTarget.operator ==(Xltl.DebugTarget? left, Xltl.DebugTarget? ri
 static Xltl.DebuggerAttacher.Create(System.Func<Xltl.DebugTarget!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! attach) -> Xltl.IDebuggerAttacher!
 static Xltl.DebuggerAttacher.WaitForManualAttach(System.TimeSpan timeout) -> Xltl.IDebuggerAttacher!
 static Xltl.DebuggerAttacher.When(System.Func<Xltl.DebugTarget!, bool>! condition, Xltl.IDebuggerAttacher! attacher) -> Xltl.IDebuggerAttacher!
+Xltl.App.SnapshotAsync(Xltl.SnapshotOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.UiSnapshot!>!
+Xltl.Locator.SnapshotAsync(Xltl.SnapshotOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Xltl.UiSnapshot!>!
+Xltl.SnapshotOptions
+Xltl.SnapshotOptions.Equals(Xltl.SnapshotOptions? other) -> bool
+Xltl.SnapshotOptions.IncludeOffscreen.get -> bool
+Xltl.SnapshotOptions.IncludeOffscreen.init -> void
+Xltl.SnapshotOptions.MaxDepth.get -> int
+Xltl.SnapshotOptions.MaxDepth.init -> void
+Xltl.SnapshotOptions.MaxNodes.get -> int
+Xltl.SnapshotOptions.MaxNodes.init -> void
+Xltl.SnapshotOptions.SnapshotOptions() -> void
+Xltl.UiNode
+Xltl.UiNode.Children.get -> System.Collections.Generic.IReadOnlyList<Xltl.UiNode!>!
+Xltl.UiNode.ChildrenTruncated.get -> bool
+Xltl.UiNode.DescendantsAndSelf() -> System.Collections.Generic.IEnumerable<Xltl.UiNode!>!
+Xltl.UiNode.Element.get -> Xltl.ElementInfo!
+Xltl.UiNode.Locator.get -> Xltl.Locator!
+Xltl.UiNode.Parent.get -> Xltl.UiNode?
+Xltl.UiNode.Ref.get -> string?
+Xltl.UiSnapshot
+Xltl.UiSnapshot.Find(string! reference) -> Xltl.UiNode?
+Xltl.UiSnapshot.Nodes.get -> System.Collections.Generic.IEnumerable<Xltl.UiNode!>!
+Xltl.UiSnapshot.Roots.get -> System.Collections.Generic.IReadOnlyList<Xltl.UiNode!>!
+Xltl.UiSnapshot.Truncated.get -> bool
+override Xltl.SnapshotOptions.<Clone>$() -> Xltl.SnapshotOptions!
+override Xltl.SnapshotOptions.Equals(object? obj) -> bool
+override Xltl.SnapshotOptions.GetHashCode() -> int
+override Xltl.SnapshotOptions.ToString() -> string!
+override Xltl.UiNode.ToString() -> string!
+override Xltl.UiSnapshot.ToString() -> string!
+override sealed Xltl.SnapshotOptions.Equals(Xltl.LocatorOptions? other) -> bool
+static Xltl.SnapshotOptions.operator !=(Xltl.SnapshotOptions? left, Xltl.SnapshotOptions? right) -> bool
+static Xltl.SnapshotOptions.operator ==(Xltl.SnapshotOptions? left, Xltl.SnapshotOptions? right) -> bool

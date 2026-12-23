@@ -76,6 +76,9 @@ public sealed class Locator
 
     private Locator Then(SelectorStep step) => new(_agent, _processId, [.. _steps, step], DefaultTimeout, Tracing);
 
+    /// <summary>The <paramref name="index"/>-th direct child in UIA tree order. Addresses snapshot nodes by position.</summary>
+    internal Locator ChildAt(int index) => Then(new SelectorStep { Kind = SelectorKind.Child, Nth = index });
+
     // ---- Queries (no waiting) ----
 
     /// <summary>How many elements match right now. Does not wait.</summary>
@@ -97,6 +100,29 @@ public sealed class Locator
         if (els.Count > 1) throw Strict(els);
         return els.Count == 1 ? els[0] : null;
     }
+
+    /// <summary>
+    /// Waits for the element, then captures the UI Automation tree under it, like Playwright's aria snapshot.
+    /// Print the result to see the tree; each element in it has a ref and a <see cref="UiNode.Locator"/>.
+    /// </summary>
+    /// <exception cref="XltlTimeoutException">No single element matched in time.</exception>
+    /// <exception cref="StrictModeViolationException">More than one element matches.</exception>
+    public async Task<UiSnapshot> SnapshotAsync(SnapshotOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        options ??= new SnapshotOptions();
+        if (_steps.Count > 0) await ResolveAsync(Actionability.Attached, options, cancellationToken);
+        var reply = await _agent.SnapshotAsync(Request(Selector, options, maxRoots: 1), cancellationToken);
+        return UiSnapshot.Build(reply, _ => this);
+    }
+
+    internal static Wire.SnapshotRequest Request(Selector selector, SnapshotOptions o, int maxRoots) => new()
+    {
+        Selector = selector,
+        MaxDepth = Math.Max(1, o.MaxDepth),
+        MaxNodes = Math.Max(1, o.MaxNodes),
+        IncludeOffscreen = o.IncludeOffscreen,
+        MaxRoots = maxRoots,
+    };
 
     // ---- Waiting reads ----
 
@@ -288,6 +314,7 @@ internal static class SelectorFormatter
                 SelectorKind.Name => $"GetByName(\"{s.Value}\")",
                 SelectorKind.Role => s.Name.Length > 0 ? $"GetByRole({s.Value}, \"{s.Name}\")" : $"GetByRole({s.Value})",
                 SelectorKind.ClassName => $"GetByClassName(\"{s.Value}\")",
+                SelectorKind.Child => $"Child({s.Nth})",
                 SelectorKind.TopWindow => (s.Name, s.Value) switch
                 {
                     ("", "") => "MainWindow",
@@ -297,7 +324,7 @@ internal static class SelectorFormatter
                 },
                 _ => s.Kind.ToString(),
             };
-            return s.Nth >= 0 ? $"{core}.Nth({s.Nth})" : core;
+            return s.Nth >= 0 && s.Kind != SelectorKind.Child ? $"{core}.Nth({s.Nth})" : core;
         });
         var prefix = processId > 0 ? $"App({processId})" : "Desktop";
         return string.Join(".", [prefix, .. parts]);
