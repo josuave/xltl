@@ -1,10 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>$(XltlLibraryTfms)</TargetFrameworks>
+    <!-- One framework (the LTS) plus RollForward: each framework would carry its own copy of the 60 MB agent. -->
+    <TargetFramework>$([System.String]::Copy('$(XltlLibraryTfms)').Split(';')[0])</TargetFramework>
     <OutputType>Exe</OutputType>
     <RootNamespace>Xltl.Mcp</RootNamespace>
     <IsPackable>true</IsPackable>
     <PackAsTool>true</PackAsTool>
+    <!-- Listed as an MCP server on nuget.org, and runnable with `dnx Xltl.Mcp`. -->
+    <PackageType>DotnetTool;McpServer</PackageType>
     <ToolCommandName>xltl-mcp</ToolCommandName>
     <PackageId>Xltl.Mcp</PackageId>
     <PackageTags>$(PackageTags);mcp;model-context-protocol;ai;agents</PackageTags>
@@ -23,6 +26,23 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Xltl.Mcp.Tests" />
   </ItemGroup>
+
+  <!-- .mcp/server.json tells nuget.org and MCP clients how to run the server. Stamp it with the package version. -->
+  <ItemGroup>
+    <None Remove=".mcp\server.json" />
+    <!-- Its own package readme instead of the shared one. -->
+    <None Remove="$(MSBuildThisFileDirectory)..\..\docs\nuget-readme.md" />
+    <None Include="..\..\docs\mcp-nuget-readme.md" Pack="true" PackagePath="README.md" Visible="false" />
+  </ItemGroup>
+  <Target Name="XltlMcpServerJson" BeforeTargets="GenerateNuspec">
+    <PropertyGroup>
+      <_XltlServerJson>$(IntermediateOutputPath)server.json</_XltlServerJson>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_XltlServerJson)" Lines="$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory).mcp\server.json').Replace('__VERSION__', '$(PackageVersion)'))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <_PackageFiles Include="$(_XltlServerJson)" PackagePath=".mcp\server.json" />
+    </ItemGroup>
+  </Target>
 
   <!-- Running from the repo on Windows: put the agent next to the server, where SandboxOptions.AgentPath looks by default. -->
   <Import Project="..\..\build\XltlAgent.targets" />

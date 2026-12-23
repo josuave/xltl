@@ -16,6 +16,7 @@
 [Features](#features) •
 [Getting started guide](docs/getting-started.md) •
 [Examples](#examples) •
+[AI agents (MCP)](docs/mcp.md) •
 [Contributing](CONTRIBUTING.md)
 
 </div>
@@ -52,6 +53,7 @@ public class CharMapTests(SandboxFixture fixture) : SandboxTest(fixture)
 - 🎞️ **Traces.** Every action and assertion recorded with timings and before/after screenshots, in a single HTML viewer.
 - 🐞 **Debug the app, not just the test.** Debug a test in Visual Studio and breakpoints in the sandboxed app hit too. Attach logic is pluggable for other IDEs.
 - 🛠️ **More than UI.** Run processes and read their output (`RunAsync`), read and write guest files (`Sandbox.Files`), map host folders in.
+- 🤖 **For AI agents too.** [`xltl-mcp`](docs/mcp.md) is an MCP server: Claude Code, Copilot or Cursor drive your app in the sandbox from UI snapshots, then hand you the session as an xltl test.
 - 🧪 **Fits your test stack.** xUnit v3 or TUnit fixtures, Gherkin scenarios with [Reqnroll](https://reqnroll.net), or the core API with any framework.
 
 <p align="center">
@@ -77,6 +79,7 @@ wsb --version                                                                   
 | `Xltl.TUnit` | TUnit tests. |
 | `Xltl.Reqnroll` | Gherkin `.feature` files with Reqnroll. |
 | `Xltl` | The core API. `SandboxSession` and `SandboxTestScope` give any other test framework the same lifecycle. |
+| `Xltl.Mcp` | Not a test package: the [MCP server](docs/mcp.md) for AI agents (`dnx Xltl.Mcp`). |
 
 ```
 dotnet add package Xltl.Xunit --prerelease

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.josuave/xltl",
+  "title": "xltl",
+  "description": "Drive Windows apps inside a throwaway Windows Sandbox and turn the session into xltl UI tests.",
+  "version": "__VERSION__",
+  "packages": [
+    {
+      "registryType": "nuget",
+      "registryBaseUrl": "https://api.nuget.org",
+      "identifier": "Xltl.Mcp",
+      "version": "__VERSION__",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": []
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/josuave/xltl",
+    "source": "github"
+  }
+}

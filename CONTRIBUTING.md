@@ -38,9 +38,11 @@ Only one sandbox can run per machine. Close any other sandbox first.
 | `src/Xltl.Xunit` | xUnit v3 fixtures |
 | `src/Xltl.TUnit` | TUnit fixtures |
 | `src/Xltl.Reqnroll` | Reqnroll (Gherkin) hooks |
+| `src/Xltl.Mcp` | `xltl-mcp`, the MCP server for AI agents (dotnet tool, carries the agent too). See [docs/mcp.md](docs/mcp.md) |
 | `tests/Xltl.Tests` | Unit tests over a fake agent (run anywhere) |
 | `tests/Xltl.Reqnroll.Tests` | Reqnroll lifecycle tests over a fake sandbox (run anywhere) |
 | `tests/Xltl.TUnit.Tests` | TUnit lifecycle tests over a fake sandbox (run anywhere) |
+| `tests/Xltl.Mcp.Tests` | MCP server tests over a fake UI (run anywhere), plus a stdio test against a real sandbox (`XLTL_E2E=1`) |
 | `tests/Xltl.E2E` | Sandbox tests (`XLTL_E2E=1`, Windows only) |
 | `examples/` | Samples, also run as sandbox tests |
 
