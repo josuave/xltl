@@ -4,7 +4,9 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <NoWarn>$(NoWarn);xUnit1051</NoWarn>
-    <DefineConstants Condition="'$(TargetFramework)' == '$(XltlTfm)'">$(DefineConstants);XLTL_PRIMARY_TFM</DefineConstants>
+    <!-- The server's own framework (see Xltl.Mcp.csproj): the stdio E2E test runs only there. -->
+    <XltlMcpServerTfm>$([System.String]::Copy('$(XltlLibraryTfms)').Split(';')[0])</XltlMcpServerTfm>
+    <DefineConstants Condition="'$(TargetFramework)' == '$(XltlMcpServerTfm)'">$(DefineConstants);XLTL_PRIMARY_TFM</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Xltl.Mcp\Xltl.Mcp.csproj" />

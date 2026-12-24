@@ -5,7 +5,6 @@ internal sealed class ServerOptions
 {
     public const string GuestDesktop = @"C:\Users\WDAGUtilityAccount\Desktop";
 
-    public bool Networking { get; set; } = true;
     public int? MemoryMb { get; set; }
     public bool VGpu { get; set; }
     public List<MappedFolder> MappedFolders { get; } = [];
@@ -25,7 +24,6 @@ internal sealed class ServerOptions
 
     public SandboxOptions ToSandboxOptions(string artifacts) => new()
     {
-        Networking = Networking,
         MemoryMb = MemoryMb,
         VGpu = VGpu,
         AgentPath = AgentPath,
@@ -52,7 +50,6 @@ internal sealed class ServerOptions
 
           --map <host>[=<guest>][:rw]  Map a host folder into the sandbox, read-only unless :rw.
                                        Default guest path: the sandbox desktop\<folder name>. Repeatable.
-          --no-networking              Start sandboxes with networking off.
           --memory <MB>                Sandbox memory.
           --vgpu                       Enable the virtual GPU.
           --output <dir>               Folder for traces, screenshots and logs. Default ./.xltl-mcp
@@ -80,7 +77,6 @@ internal sealed class ServerOptions
                 switch (a)
                 {
                     case "--map": o.MappedFolders.Add(ParseMap(Next())); break;
-                    case "--no-networking": o.Networking = false; break;
                     case "--memory": o.MemoryMb = Int(); break;
                     case "--vgpu": o.VGpu = true; break;
                     case "--output": o.OutputDirectory = Path.GetFullPath(Next()); break;

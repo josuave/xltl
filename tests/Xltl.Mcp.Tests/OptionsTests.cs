@@ -7,20 +7,21 @@ public class OptionsTests
     [Fact]
     public void Parses_the_command_line()
     {
-        var (o, error) = ServerOptions.Parse(["--no-networking", "--memory", "4096", "--timeout", "10", "--max-nodes", "300", "--vgpu", "--agent-tray"]);
+        var (o, error) = ServerOptions.Parse(["--memory", "4096", "--timeout", "10", "--max-nodes", "300", "--vgpu", "--agent-tray"]);
         Assert.Null(error);
-        Assert.False(o!.Networking);
-        Assert.Equal(4096, o.MemoryMb);
+        Assert.NotNull(o);
+        Assert.Equal(4096, o!.MemoryMb);
         Assert.Equal(TimeSpan.FromSeconds(10), o.DefaultTimeout);
         Assert.Equal(300, o.Snapshot.MaxNodes);
         Assert.True(o.VGpu && o.AgentTray);
 
         var sandbox = o.ToSandboxOptions("out");
-        Assert.Equal((false, 4096, TraceMode.Off, "out"), (sandbox.Networking, sandbox.MemoryMb!.Value, sandbox.Trace, sandbox.ArtifactsPath));
+        Assert.Equal((true, 4096, TraceMode.Off, "out"), (sandbox.Networking, sandbox.MemoryMb!.Value, sandbox.Trace, sandbox.ArtifactsPath));
     }
 
     [Theory]
     [InlineData("--bogus", "Unknown option '--bogus'.")]
+    [InlineData("--no-networking", "Unknown option '--no-networking'.")]
     [InlineData("--memory", "--memory needs a value.")]
     [InlineData("--memory x", "--memory needs a positive number.")]
     public void Rejects_bad_arguments(string args, string message)

@@ -48,9 +48,9 @@ Put server options after the package name, for example `["Xltl.Mcp", "--yes", "-
 
 ## How an agent uses it
 
-> Open Character Map, copy "xltl", and write me a test for it.
+> Open Character Map, put "xltl" in the copy box, and write me a test for it.
 
-1. `app_launch` with `charmap.exe`. The first call boots the sandbox, which takes 20 to 60 seconds. The result is the code that ran plus a snapshot:
+1. `app_launch` with `charmap.exe`. The first call boots the sandbox, which takes about 30 seconds. The result has the code that ran and a snapshot (shortened here):
 
    ````
    ### Ran
@@ -58,37 +58,39 @@ Put server options after the package name, for example `["Xltl.Mcp", "--yes", "-
    var app = await Sandbox.LaunchAsync("charmap.exe");
    ```
 
-   ### Snapshot of charmap.exe (process 4312)
+   ### Snapshot of charmap.exe (process 6516)
    ```yaml
-   - window "Character Map" [ref=e1]:
-     - text "Font :" [ref=e2]
-     - combobox "Font :" [ref=e3] [value="Arial"]
-     - edit "Characters to copy :" [ref=e9] [id="104"]
-     - button "Select" [ref=e10]
-     - button "Copy" [ref=e11] [disabled]
-     - checkbox "Advanced view" [ref=e12]
+   - window "Character Map" [ref=e1] [focused]:
+     - pane "Character Grid" [ref=e2] [id="108"]
+     - text "Characters to copy :" [ref=e3] [id="107"]
+     - edit "Characters to copy :" [ref=e4] [id="104"]
+     - button "Select" [ref=e5] [id="103"]
+     - button "Copy" [ref=e6] [id="102"] [disabled]
+     - checkbox "Advanced view" [ref=e7] [id="119"]
+     - combobox "Font :" [ref=e11] [id="105"] [value="Arial"] [focused]:
+       - button "Open" [ref=e12] [id="DropDown"]
    ```
    ````
 
-2. `ui_fill` with ref `e9` and value `xltl`. The result shows the code and a fresh snapshot, now with `button "Copy" [ref=e11]` enabled:
+2. `ui_fill` with ref `e4` and value `xltl` takes about 1.5 seconds. The result has the code and a fresh snapshot, in which the edit box now shows `[value="xltl\r"] [text="xltl"]` (rich edit boxes add a line break to their value):
 
    ```csharp
    await app.MainWindow.GetByAutomationId("104").FillAsync("xltl");
    ```
 
-3. `ui_verify` with ref `e11` and check `enabled` records `await Expect(app.MainWindow.GetByRole(ControlType.Button, "Copy")).ToBeEnabledAsync();`.
+3. `ui_verify` with ref `e4`, check `text` and expected `xltl` records `await Expect(app.MainWindow.GetByAutomationId("104")).ToHaveTextAsync("xltl");`.
 
-4. `test_generate` with test name `copies text` returns:
+4. `test_generate` with test name `fills character map` returns:
 
    ```csharp
    public class RecordedTests(SandboxFixture fixture) : SandboxTest(fixture)
    {
        [Fact]
-       public async Task Copies_text()
+       public async Task Fills_character_map()
        {
            var app = await Sandbox.LaunchAsync("charmap.exe");
            await app.MainWindow.GetByAutomationId("104").FillAsync("xltl");
-           await Expect(app.MainWindow.GetByRole(ControlType.Button, "Copy")).ToBeEnabledAsync();
+           await Expect(app.MainWindow.GetByAutomationId("104")).ToHaveTextAsync("xltl");
        }
    }
    ```
@@ -144,7 +146,7 @@ Locators are scoped to the element's window: `app.MainWindow`, `app.Window("Save
 | `ui_generate_locator` | The C# locator for a ref. |
 | `test_generate` | The session as an xUnit test. |
 | `test_clear` | Forget the recorded steps, to start a new test. |
-| `sandbox_start` | Boot a sandbox with networking, memory or mapped folders of your choice. Other tools boot one on demand. |
+| `sandbox_start` | Boot a sandbox with the memory or mapped folders of your choice. Other tools boot one on demand. |
 | `sandbox_run` | Run a command and return its exit code and output. Good for installers and scripts. |
 | `sandbox_file_read`, `sandbox_file_write` | Read or write a text file inside the sandbox. |
 | `sandbox_reset` | Close every launched app and keep the sandbox. |
@@ -156,7 +158,6 @@ Locators are scoped to the element's window: `app.MainWindow`, `app.Window("Save
 | Option | Meaning |
 | --- | --- |
 | `--map <host>[=<guest>][:rw]` | Map a host folder into the sandbox, read-only unless `:rw`. It goes to the sandbox desktop under its own name unless you give a guest path. Repeatable. |
-| `--no-networking` | Start sandboxes with networking off. |
 | `--memory <MB>` | Sandbox memory. |
 | `--vgpu` | Turn on the virtual GPU. |
 | `--output <dir>` | Folder for screenshots, traces and sandbox logs. Default `./.xltl-mcp`. |

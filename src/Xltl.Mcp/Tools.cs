@@ -23,10 +23,9 @@ internal sealed class Tools(Session session)
 
     [McpServerTool(Name = "sandbox_start", Title = "Start the sandbox"), Description(
         "Boots a fresh Windows Sandbox with the xltl agent in it (20 to 60 seconds). Other tools start one on demand with the " +
-        "server's options, so call this only to choose networking, memory or mapped folders. Only one sandbox runs at a time.")]
+        "server's options, so call this only to choose memory or mapped folders. Only one sandbox runs at a time.")]
     public Task<CallToolResult> SandboxStart(
         IProgress<ProgressNotificationValue> progress,
-        [Description("Network access inside the sandbox. Default: the server's setting (on unless started with --no-networking).")] bool? networking = null,
         [Description("Sandbox memory in MB.")] int? memoryMb = null,
         [Description("Host folders to map into the sandbox, in addition to the server's --map folders.")] FolderMapping[]? mappedFolders = null,
         CancellationToken cancellationToken = default) =>
@@ -34,7 +33,6 @@ internal sealed class Tools(Session session)
         {
             var sandbox = await session.StartAsync(o =>
             {
-                if (networking is { } n) o.Networking = n;
                 if (memoryMb is { } m) o.MemoryMb = m;
                 foreach (var f in mappedFolders ?? [])
                     o.MappedFolders.Add(ServerOptions.Map(f.HostPath, f.SandboxPath, f.Writable));
@@ -447,9 +445,9 @@ internal sealed class Tools(Session session)
         {
             $"Id: {sandbox.Id}",
             $"Windows: {sandbox.AgentInfo.OsVersion}",
-            $"Networking: {(o.Networking ? "on" : "off")}",
             $"Artifacts (screenshots, traces, log): {sandbox.ArtifactsDirectory}",
         };
+        if (o.MemoryMb is { } mb) lines.Add($"Memory: {mb} MB");
         foreach (var f in o.MappedFolders)
             lines.Add($"Mapped: {f.HostPath} -> {f.SandboxPath} ({(f.ReadOnly ? "read-only" : "writable")})");
         return string.Join('\n', lines);

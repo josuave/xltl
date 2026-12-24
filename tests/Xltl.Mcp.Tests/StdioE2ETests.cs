@@ -5,7 +5,8 @@ using Xunit;
 
 namespace Xltl.Mcp.Tests;
 
-// Only one sandbox can run per machine: run this test for one target framework, not each in parallel.
+// Runs for the server's own target framework only: its output folder has every assembly the server needs, and only
+// one sandbox can run per machine, so the frameworks must not run it in parallel.
 #if XLTL_PRIMARY_TFM
 
 /// <summary>
@@ -25,7 +26,7 @@ public partial class StdioE2ETests
         {
             Name = "xltl",
             Command = "dotnet",
-            Arguments = [server, "--output", output, "--no-networking"],
+            Arguments = [server, "--output", output],
         }));
         try
         {

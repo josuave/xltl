@@ -213,10 +213,10 @@ public partial class ToolTests : IAsyncLifetime
         var host = Directory.CreateTempSubdirectory("xltl-map-").FullName;
         var text = await _h.CallAsync("sandbox_start", new
         {
-            networking = false,
+            memoryMb = 6144,
             mappedFolders = new[] { new { hostPath = host, writable = true } },
         });
-        Assert.Contains("Networking: off", text);
+        Assert.Contains("Memory: 6144 MB", text);
         Assert.Contains($@"-> C:\Users\WDAGUtilityAccount\Desktop\{Path.GetFileName(host)} (writable)", text);
         Assert.Contains("already running", await _h.CallAsync("sandbox_start", expectError: true));
     }

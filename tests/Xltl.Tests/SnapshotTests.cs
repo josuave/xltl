@@ -138,6 +138,20 @@ public class SnapshotTests
     }
 
     [Fact]
+    public async Task A_lone_line_break_value_is_shown_as_empty()
+    {
+        var reply = new SnapshotReply();
+        var edit = E("Edit", "Characters to copy :", value: "xltl\r");
+        edit.Text = "xltl";
+        reply.Roots.Add(N(E("Window", "Character Map"), 0, N(edit, 0), N(E("Edit", "Empty", value: "\r"), 1)));
+
+        var text = (await new App(new FakeAgent { Snapshot = reply }, 42, Short).SnapshotAsync()).ToString();
+
+        Assert.Contains("- edit \"Characters to copy :\" [ref=e2] [value=\"xltl\\r\"] [text=\"xltl\"]\n".ReplaceLineEndings(), text.ReplaceLineEndings());
+        Assert.Contains("- edit \"Empty\" [ref=e3]\n".ReplaceLineEndings(), text.ReplaceLineEndings());
+    }
+
+    [Fact]
     public void Child_steps_format_without_nth()
     {
         var loc = new App(new FakeAgent(), 42, Short).MainWindow.ChildAt(3).ChildAt(0);

@@ -92,8 +92,12 @@ public sealed class UiSnapshot
         if (e.Name.Length > 0) sb.Append(' ').Append(Quote(e.Name, 120));
         sb.Append(" [ref=").Append(node.Ref).Append(']');
         if (e.AutomationId.Length > 0) sb.Append(" [id=").Append(Quote(e.AutomationId, 80)).Append(']');
-        if (e.Value.Length > 0 && e.Value != e.Name) sb.Append(" [value=").Append(Quote(e.Value, 120)).Append(']');
-        if (e.Text.Length > 0 && e.Text != e.Name && e.Text != e.Value) sb.Append(" [text=").Append(Quote(e.Text, 120)).Append(']');
+        // An empty rich edit control reports a lone line break: show it as empty. Other values are shown exactly,
+        // since Expect(...).ToHaveValueAsync compares them exactly.
+        var value = e.Value is "\r" or "\n" or "\r\n" ? "" : e.Value;
+        var text = e.Text is "\r" or "\n" or "\r\n" ? "" : e.Text;
+        if (value.Length > 0 && value != e.Name) sb.Append(" [value=").Append(Quote(value, 120)).Append(']');
+        if (text.Length > 0 && text != e.Name && text != value) sb.Append(" [text=").Append(Quote(text, 120)).Append(']');
         switch (e.ToggleState)
         {
             case ToggleState.On: sb.Append(" [checked]"); break;
