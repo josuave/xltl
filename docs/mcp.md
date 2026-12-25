@@ -82,7 +82,7 @@ Put server options after the package name, for example `["Xltl.Mcp", "--prerelea
 
 3. `ui_verify` with ref `e4`, check `text` and expected `xltl` records `await Expect(app.MainWindow.GetByAutomationId("104")).ToHaveTextAsync("xltl");`.
 
-4. `test_generate` with test name `fills character map` returns:
+4. `test_generate` with test name `fills character map` returns a file you can paste into a test project. This is the test class in it:
 
    ```csharp
    public class RecordedTests(SandboxFixture fixture) : SandboxTest(fixture)
@@ -146,7 +146,7 @@ Locators are scoped to the element's window: `app.MainWindow`, `app.Window("Save
 | `ui_verify` | Assert visible, hidden, enabled, disabled, checked, unchecked, text or value, and record it as `Expect(...)`. |
 | `ui_screenshot` | PNG of the screen or of one element, also saved to the output folder. |
 | `ui_generate_locator` | The C# locator for a ref. |
-| `test_generate` | The session as an xUnit test. |
+| `test_generate` | The session as an xUnit test, with a fixture that starts the same sandbox. Pass `fixtureName` to use the one your test project already has. |
 | `test_clear` | Forget the recorded steps, to start a new test. |
 | `sandbox_start` | Boot a sandbox with the memory or mapped folders of your choice. Other tools boot one on demand. |
 | `sandbox_run` | Run a command and return its exit code and output. Good for installers and scripts. |

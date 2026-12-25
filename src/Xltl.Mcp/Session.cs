@@ -27,6 +27,9 @@ internal sealed class Session(ServerOptions options, Func<SandboxOptions, Cancel
     public SnapshotScope? LastScope { get; private set; }
     public string? TracePath { get; set; }
 
+    /// <summary>What the latest sandbox was started with. Kept after it stops, for the generated test's fixture.</summary>
+    public SandboxOptions? StartedWith { get; private set; }
+
     [SupportedOSPlatform("windows")]
     public static Session Create(ServerOptions options) =>
         new(options, (o, ct) => WindowsSandbox.StartAsync(o, ct));
@@ -70,6 +73,7 @@ internal sealed class Session(ServerOptions options, Func<SandboxOptions, Cancel
         try
         {
             _sandbox = await startSandbox(o, ct);
+            StartedWith = o;
         }
         finally
         {

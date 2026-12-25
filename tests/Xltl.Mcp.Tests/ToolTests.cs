@@ -166,6 +166,7 @@ public partial class ToolTests : IAsyncLifetime
 
         var test = await _h.CallAsync("test_generate", new { className = "notepad tests", testName = "saves a note" });
 
+        Assert.Contains("\n[assembly: AssemblyFixture(typeof(SandboxFixture))]", test.ReplaceLineEndings("\n"));
         Assert.Contains("public class Notepad_tests(SandboxFixture fixture) : SandboxTest(fixture)", test);
         Assert.Contains("public async Task Saves_a_note()", test);
         var body = test[test.IndexOf("var app", StringComparison.Ordinal)..];
@@ -177,6 +178,34 @@ public partial class ToolTests : IAsyncLifetime
 
         await _h.CallAsync("test_clear");
         Assert.Contains("Nothing recorded yet", await _h.CallAsync("test_generate"));
+    }
+
+    [Fact]
+    public async Task Generated_test_brings_a_fixture_for_the_mapped_folders()
+    {
+        var host = Directory.CreateTempSubdirectory("xltl-map-").FullName;
+        await _h.CallAsync("sandbox_start", new { memoryMb = 4096, mappedFolders = new[] { new { hostPath = host, sandboxPath = @"C:\MyApp", writable = true } } });
+        await LaunchAsync();
+        await _h.CallAsync("sandbox_stop");
+
+        var test = await _h.CallAsync("test_generate");
+
+        Assert.Contains("[assembly: AssemblyFixture(typeof(RecordedFixture))]", test);
+        Assert.Contains("public sealed class RecordedFixture : SandboxFixture", test);
+        Assert.Contains("options.MemoryMb = 4096;", test);
+        Assert.Contains($"options.MappedFolders.Add(new MappedFolder({LocatorGenerator.Lit(host)}, @\"C:\\MyApp\", ReadOnly: false));", test);
+        Assert.Contains("public class RecordedTests(RecordedFixture fixture) : SandboxTest(fixture)", test);
+    }
+
+    [Fact]
+    public async Task Generated_test_uses_the_projects_own_fixture()
+    {
+        await LaunchAsync();
+
+        var test = await _h.CallAsync("test_generate", new { fixtureName = "MyAppFixture" });
+
+        Assert.Contains("public class RecordedTests(MyAppFixture fixture) : SandboxTest(fixture)", test);
+        Assert.DoesNotContain("AssemblyFixture", test);
     }
 
     [Fact]

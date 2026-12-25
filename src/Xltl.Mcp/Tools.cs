@@ -316,14 +316,17 @@ internal sealed class Tools(Session session)
         }, cancellationToken);
 
     [McpServerTool(Name = "test_generate", Title = "Generate a test", ReadOnly = true), Description(
-        "Returns an xUnit test (xltl + Xltl.Xunit) that repeats every launch, action, check and wait from this session, in order.")]
+        "Returns an xUnit test (xltl + Xltl.Xunit) that repeats every launch, action, check and wait from this session, in order. " +
+        "It includes a fixture that starts the same sandbox; if the test project already has a fixture, pass its name instead.")]
     public Task<CallToolResult> TestGenerate(
         [Description("Test class name. Default RecordedTests.")] string? className = null,
         [Description("Test method name, such as Saves_a_note. Default Recorded_session.")] string? testName = null,
+        [Description("The test project's existing fixture class (a SandboxFixture registered with AssemblyFixture), such as MyAppFixture. Leave out if it has none.")] string? fixtureName = null,
         CancellationToken cancellationToken = default) =>
         Run(r =>
         {
-            r.Code(session.Recorder.Generate(TestRecorder.Identifier(className, "RecordedTests"), TestRecorder.Identifier(testName, "Recorded_session")), "Test");
+            r.Code(session.Recorder.Generate(TestRecorder.Identifier(className, "RecordedTests"), TestRecorder.Identifier(testName, "Recorded_session"),
+                fixtureName, session.StartedWith), "Test");
             r.Line("Needs the Xltl.Xunit and xunit.v3 packages, and Windows 11 24H2+ with Windows Sandbox to run.");
             return Task.CompletedTask;
         }, cancellationToken);

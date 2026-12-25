@@ -33,8 +33,12 @@ internal sealed class TestRecorder
         lock (_lock) _lines.Clear();
     }
 
-    /// <summary>An xUnit v3 test class with the recorded steps, built on Xltl.Xunit's <c>SandboxTest</c>.</summary>
-    public string Generate(string className, string testName)
+    /// <summary>
+    /// An xUnit v3 test class with the recorded steps, built on Xltl.Xunit's <c>SandboxTest</c>.
+    /// With <paramref name="fixtureName"/> the class uses that existing fixture. Otherwise the code also registers one
+    /// that starts the same sandbox as this session, so the file runs as it is.
+    /// </summary>
+    public string Generate(string className, string testName, string? fixtureName, SandboxOptions? sandbox)
     {
         var lines = Lines;
         var sb = new StringBuilder();
@@ -43,10 +47,10 @@ internal sealed class TestRecorder
         sb.AppendLine("using Xunit;");
         sb.AppendLine("using static Xltl.Assertions;");
         sb.AppendLine();
-        sb.AppendLine("// Once per test assembly:");
-        sb.AppendLine("// [assembly: AssemblyFixture(typeof(SandboxFixture))]");
+        sb.AppendLine("#pragma warning disable xUnit1051 // xltl calls have their own timeouts");
         sb.AppendLine();
-        sb.AppendLine($"public class {Identifier(className, "RecordedTests")}(SandboxFixture fixture) : SandboxTest(fixture)");
+        var fixture = string.IsNullOrWhiteSpace(fixtureName) ? AppendFixture(sb, sandbox) : fixtureName.Trim();
+        sb.AppendLine($"public class {Identifier(className, "RecordedTests")}({fixture} fixture) : SandboxTest(fixture)");
         sb.AppendLine("{");
         sb.AppendLine("    [Fact]");
         sb.AppendLine($"    public async Task {Identifier(testName, "Recorded_session")}()");
@@ -58,6 +62,32 @@ internal sealed class TestRecorder
         sb.AppendLine("    }");
         sb.AppendLine("}");
         return sb.ToString();
+    }
+
+    /// <summary>Registers a fixture for the session's sandbox and returns its name. The stock one will do if nothing was configured.</summary>
+    private static string AppendFixture(StringBuilder sb, SandboxOptions? sandbox)
+    {
+        var custom = sandbox is not null && (sandbox.MappedFolders.Count > 0 || sandbox.MemoryMb is not null || sandbox.VGpu);
+        var name = custom ? "RecordedFixture" : "SandboxFixture";
+        sb.AppendLine("// One fixture per test project. If yours already has one, remove this one and use that name in the test class.");
+        sb.AppendLine($"[assembly: AssemblyFixture(typeof({name}))]");
+        sb.AppendLine();
+        if (!custom) return name;
+
+        sb.AppendLine($"public sealed class {name} : SandboxFixture");
+        sb.AppendLine("{");
+        sb.AppendLine("    protected override SandboxOptions CreateOptions()");
+        sb.AppendLine("    {");
+        sb.AppendLine("        var options = new SandboxOptions();");
+        if (sandbox!.MemoryMb is { } memory) sb.AppendLine($"        options.MemoryMb = {memory};");
+        if (sandbox.VGpu) sb.AppendLine("        options.VGpu = true;");
+        foreach (var f in sandbox.MappedFolders)
+            sb.AppendLine($"        options.MappedFolders.Add(new MappedFolder({LocatorGenerator.Lit(f.HostPath)}, {LocatorGenerator.Lit(f.SandboxPath)}{(f.ReadOnly ? "" : ", ReadOnly: false")}));");
+        sb.AppendLine("        return options;");
+        sb.AppendLine("    }");
+        sb.AppendLine("}");
+        sb.AppendLine();
+        return name;
     }
 
     /// <summary>A valid C# identifier from free text: <c>"saves a note"</c> becomes <c>Saves_a_note</c>.</summary>
