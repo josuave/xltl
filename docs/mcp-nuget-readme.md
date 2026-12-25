@@ -14,11 +14,13 @@ Needs Windows 11 24H2+ with Windows Sandbox enabled, and the .NET 10 SDK or late
 ```json
 {
   "servers": {
-    "xltl": { "type": "stdio", "command": "dnx", "args": ["Xltl.Mcp", "--yes"] }
+    "xltl": { "type": "stdio", "command": "dnx", "args": ["Xltl.Mcp", "--prerelease", "--yes"] }
   }
 }
 ```
 
-Or install it once with `dotnet tool install -g Xltl.Mcp --prerelease` and run `xltl-mcp`. Claude Code: `claude mcp add xltl -- dnx Xltl.Mcp --yes`.
+Or install it once with `dotnet tool install -g Xltl.Mcp --prerelease` and run `xltl-mcp`. Claude Code: `claude mcp add xltl -- dnx Xltl.Mcp --prerelease --yes`.
 
 Options, tools and examples: https://github.com/josuave/xltl/blob/main/docs/mcp.md
+
+<!-- mcp-name: io.github.josuave/xltl -->

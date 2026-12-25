@@ -14,12 +14,12 @@
 
 ## Set up your agent
 
-The package is on nuget.org as `Xltl.Mcp`. `dnx` (included with .NET 10) downloads and runs it, so you don't install anything first. While xltl is in preview, pin a version (`Xltl.Mcp@0.2.0`) or add `--prerelease`.
+The package is on nuget.org as `Xltl.Mcp`. `dnx` (included with .NET 10) downloads and runs it, so you don't install anything first. While xltl is in preview, `dnx` needs `--prerelease`, or a pinned version such as `Xltl.Mcp@0.1.0-alpha.5`.
 
 **Claude Code**
 
 ```
-claude mcp add xltl -- dnx Xltl.Mcp --yes
+claude mcp add xltl -- dnx Xltl.Mcp --prerelease --yes
 ```
 
 **VS Code / GitHub Copilot** (`.vscode/mcp.json`)
@@ -27,7 +27,7 @@ claude mcp add xltl -- dnx Xltl.Mcp --yes
 ```json
 {
   "servers": {
-    "xltl": { "type": "stdio", "command": "dnx", "args": ["Xltl.Mcp", "--yes"] }
+    "xltl": { "type": "stdio", "command": "dnx", "args": ["Xltl.Mcp", "--prerelease", "--yes"] }
   }
 }
 ```
@@ -37,14 +37,14 @@ claude mcp add xltl -- dnx Xltl.Mcp --yes
 ```json
 {
   "mcpServers": {
-    "xltl": { "command": "dnx", "args": ["Xltl.Mcp", "--yes"] }
+    "xltl": { "command": "dnx", "args": ["Xltl.Mcp", "--prerelease", "--yes"] }
   }
 }
 ```
 
 To install the tool once instead: `dotnet tool install -g Xltl.Mcp --prerelease`, then use `xltl-mcp` as the command. To run it from a clone of this repository: `dotnet run --project src/Xltl.Mcp --`.
 
-Put server options after the package name, for example `["Xltl.Mcp", "--yes", "--", "--map", "C:\\src\\MyApp\\bin\\Debug"]`.
+Put server options after the package name, for example `["Xltl.Mcp", "--prerelease", "--yes", "--", "--map", "C:\\src\\MyApp\\bin\\Debug"]`.
 
 ## How an agent uses it
 
