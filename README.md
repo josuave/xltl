@@ -62,6 +62,12 @@ public class CharMapTests(SandboxFixture fixture) : SandboxTest(fixture)
   <sub>The trace viewer: every step, its screenshots, and the locator that ran.</sub>
 </p>
 
+<p align="center">
+  <a href="docs/mcp.md"><img src="docs/images/mcp-demo.gif" alt="An AI agent launches a Notes app in Windows Sandbox, writes a note, turns on word wrap, saves it, checks the status, and gets an xUnit test" width="800"></a>
+  <br>
+  <sub>An AI agent testing the <a href="examples/notes">notes sample</a> through xltl-mcp. Real run, with the waits cut.</sub>
+</p>
+
 ## Quick start
 
 **1. Machine.** Windows 11 24H2 or later (Pro, Enterprise or Education), with Windows Sandbox turned on:
