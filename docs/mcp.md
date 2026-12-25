@@ -6,6 +6,8 @@
 - **Real test code.** Every action reports the C# it ran, using a locator that was checked to match only that element. `test_generate` returns the whole session as an xUnit test.
 - **Nothing touches your machine.** Installers, scripts, settings changes and crashes all stay in the sandbox, and stopping it throws everything away.
 
+![An AI agent launches a Notes app in Windows Sandbox, writes a note, turns on word wrap, saves it, checks the status, and gets an xUnit test](images/mcp-demo.gif)
+
 ## Requirements
 
 - Windows 11 24H2 or later with Windows Sandbox enabled (`wsb` on PATH). Only one sandbox can run on a machine at a time.
