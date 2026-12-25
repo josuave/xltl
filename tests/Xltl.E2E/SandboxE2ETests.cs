@@ -71,4 +71,24 @@ public class SandboxE2ETests(E2EFixture fixture) : SandboxTest(fixture)
         Assert.Equal("xltl rocks", (await chars.ValueAsync()).TrimEnd());
         await Expect(win.GetByRole(ControlType.Button, "Copy")).ToBeEnabledAsync();
     }
+
+    [Fact]
+    public async Task Snapshot_shows_the_tree_with_refs_that_can_be_acted_on()
+    {
+        var app = await Sandbox.LaunchAsync("charmap.exe");
+        var snap = await app.SnapshotAsync();
+        var text = snap.ToString();
+
+        Assert.StartsWith("- window \"Character Map\" [ref=e1]", text);
+        var chars = snap.Nodes.Single(n => n.Element.ControlType == "Edit" && n.Element.Name.StartsWith("Characters to copy", StringComparison.Ordinal));
+        Assert.NotNull(chars.Ref);
+        Assert.Same(chars, snap.Find(chars.Ref));
+        Assert.Contains($"[ref={chars.Ref}]", text);
+
+        await chars.Locator.FillAsync("snap");
+        Assert.Equal("snap", (await chars.Locator.ValueAsync()).TrimEnd());
+
+        var window = await app.MainWindow.SnapshotAsync(new SnapshotOptions { MaxDepth = 1 });
+        Assert.All(window.Roots[0].Children, c => Assert.Empty(c.Children));
+    }
 }

@@ -14,5 +14,6 @@ internal interface IAgentConnection : IAsyncDisposable
     Task<byte[]> ScreenshotAsync(Selector? selector, CancellationToken ct = default);
     Task<byte[]> ReadFileAsync(string path, CancellationToken ct = default);
     Task WriteFileAsync(string path, byte[] content, CancellationToken ct = default);
+    Task<SnapshotReply> SnapshotAsync(SnapshotRequest request, CancellationToken ct = default);
     Task<DebuggerStatusReply> DebuggerStatusAsync(int processId, CancellationToken ct = default);
 }

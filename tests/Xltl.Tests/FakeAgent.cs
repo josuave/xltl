@@ -80,5 +80,13 @@ internal sealed class FakeAgent : IAgentConnection
     public int DebuggerStatusCalls { get; private set; }
     public Task<DebuggerStatusReply> DebuggerStatusAsync(int processId, CancellationToken ct = default) =>
         Task.FromResult(new DebuggerStatusReply { Attached = DebuggerStatusCalls++ >= DebuggerAttachesAfter });
+    /// <summary>Reply for Snapshot calls. The requests are kept in <see cref="SnapshotRequests"/>.</summary>
+    public SnapshotReply Snapshot { get; set; } = new();
+    public List<SnapshotRequest> SnapshotRequests { get; } = [];
+    public Task<SnapshotReply> SnapshotAsync(SnapshotRequest request, CancellationToken ct = default)
+    {
+        SnapshotRequests.Add(request);
+        return Task.FromResult(Snapshot);
+    }
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }

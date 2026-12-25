@@ -56,6 +56,9 @@ public sealed class AgentService(UiEngine ui, ProcessTracker processes) : Protoc
         return Task.FromResult(reply);
     }
 
+    public override Task<SnapshotReply> Snapshot(SnapshotRequest r, ServerCallContext context) =>
+        Task.FromResult(ui.Snapshot(r));
+
     public override Task<ActReply> Act(ActRequest r, ServerCallContext context)
     {
         var matches = ui.Resolve(r.Selector, 2);

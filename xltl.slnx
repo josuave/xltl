@@ -5,12 +5,14 @@
     <Project Path="src/Xltl.Xunit/Xltl.Xunit.csproj" />
     <Project Path="src/Xltl.Reqnroll/Xltl.Reqnroll.csproj" />
     <Project Path="src/Xltl.TUnit/Xltl.TUnit.csproj" />
+    <Project Path="src/Xltl.Mcp/Xltl.Mcp.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Xltl.Tests/Xltl.Tests.csproj" />
     <Project Path="tests/Xltl.E2E/Xltl.E2E.csproj" />
     <Project Path="tests/Xltl.Reqnroll.Tests/Xltl.Reqnroll.Tests.csproj" />
     <Project Path="tests/Xltl.TUnit.Tests/Xltl.TUnit.Tests.csproj" />
+    <Project Path="tests/Xltl.Mcp.Tests/Xltl.Mcp.Tests.csproj" />
   </Folder>
   <Folder Name="/examples/">
     <Project Path="examples/notes/NotesApp/NotesApp.csproj" />

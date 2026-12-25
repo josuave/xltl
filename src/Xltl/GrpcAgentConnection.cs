@@ -59,6 +59,9 @@ internal sealed class GrpcAgentConnection : IAgentConnection
     public async Task<IReadOnlyList<Protocol.ElementInfo>> QueryAsync(Selector selector, int maxResults, CancellationToken ct = default) =>
         (await Invoke(async () => await _client.QueryAsync(new QueryRequest { Selector = selector, MaxResults = maxResults }, Call(ct)))).Elements;
 
+    public async Task<SnapshotReply> SnapshotAsync(SnapshotRequest request, CancellationToken ct = default) =>
+        await Invoke(async () => await _client.SnapshotAsync(request, Call(ct)));
+
     public async Task<ActReply> ActAsync(ActRequest request, CancellationToken ct = default) =>
         await Invoke(async () => await _client.ActAsync(request, Call(ct)));
 

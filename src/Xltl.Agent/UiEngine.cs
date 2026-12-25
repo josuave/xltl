@@ -8,6 +8,7 @@ using FlaUI.Core.Definitions;
 using FlaUI.Core.Input;
 using FlaUI.Core.WindowsAPI;
 using FlaUI.UIA3;
+using System.Runtime.InteropServices;
 using Xltl.Protocol;
 using ControlType = FlaUI.Core.Definitions.ControlType;
 
@@ -31,7 +32,7 @@ public sealed class UiEngine : IDisposable
     public IReadOnlyList<ElementInfo> Query(Selector selector, int max)
     {
         using var _ = Enter();
-        return ResolveCore(selector, max).Select(Describe).ToList();
+        return ResolveCore(selector, max).Select(e => Describe(e)).ToList();
     }
 
     public IReadOnlyList<AutomationElement> Resolve(Selector selector, int max)
@@ -50,17 +51,81 @@ public sealed class UiEngine : IDisposable
 
             foreach (var step in selector.Steps)
             {
-                IEnumerable<AutomationElement> next = step.Kind == SelectorKind.TopWindow
-                    ? current.Where(w => NameMatches(w, step.Name, step.Exact) && AutomationIdMatches(w, step.Value))
-                    : current.SelectMany(root => root.FindAllDescendants(Condition(cf, step)))
-                             .Where(e => PostFilter(e, step));
+                IEnumerable<AutomationElement> next = step.Kind switch
+                {
+                    SelectorKind.TopWindow => current.Where(w => NameMatches(w, step.Name, step.Exact) && AutomationIdMatches(w, step.Value)),
+                    SelectorKind.Child => current.SelectMany(root => root.FindAllChildren()),
+                    _ => current.SelectMany(root => root.FindAllDescendants(Condition(cf, step))).Where(e => PostFilter(e, step)),
+                };
                 current = step.Nth >= 0 ? next.Skip(step.Nth).Take(1).ToList() : next.ToList();
             }
             return current.Take(max).ToList();
         }
     }
 
-    public ElementInfo Describe(AutomationElement e)
+    /// <summary>
+    /// Walks the UIA tree under each element the selector matches, depth first, in the same child order that
+    /// <see cref="SelectorKind.Child"/> steps resolve, so each node can be addressed again by its index path.
+    /// </summary>
+    public SnapshotReply Snapshot(SnapshotRequest r)
+    {
+        var maxDepth = r.MaxDepth > 0 ? r.MaxDepth : 40;
+        var budget = r.MaxNodes > 0 ? r.MaxNodes : 2000;
+        var reply = new SnapshotReply();
+        using var _ = Enter();
+        var roots = ResolveCore(r.Selector, r.MaxRoots > 0 ? r.MaxRoots : 32);
+        for (var i = 0; i < roots.Count && budget > 0; i++)
+        {
+            budget--;
+            var root = new SnapshotNode { Element = Describe(roots[i], SnapshotTextLimit), Index = i };
+            Walk(roots[i], root, 1);
+            reply.Roots.Add(root);
+        }
+        reply.Truncated = budget <= 0;
+        return reply;
+
+        void Walk(AutomationElement element, SnapshotNode node, int depth)
+        {
+            AutomationElement[] children;
+            try { children = element.FindAllChildren(); }
+            catch (Exception e) when (e is COMException or TimeoutException or FlaUI.Core.Exceptions.ElementNotAvailableException)
+            {
+                return; // The element went away or its provider is not answering: keep what we have.
+            }
+            if (children.Length == 0) return;
+            if (depth > maxDepth)
+            {
+                node.ChildrenTruncated = true;
+                return;
+            }
+            for (var i = 0; i < children.Length; i++)
+            {
+                if (budget <= 0)
+                {
+                    node.ChildrenTruncated = true;
+                    return;
+                }
+                ElementInfo info;
+                try { info = Describe(children[i], SnapshotTextLimit); }
+                catch (Exception e) when (e is COMException or TimeoutException or FlaUI.Core.Exceptions.ElementNotAvailableException)
+                {
+                    continue;
+                }
+                if (info.IsOffscreen && !r.IncludeOffscreen) continue;
+                budget--;
+                var child = new SnapshotNode { Element = info, Index = i };
+                node.Children.Add(child);
+                Walk(children[i], child, depth + 1);
+            }
+        }
+    }
+
+    /// <summary>Text pattern content per snapshot node. Documents can be huge; a snapshot only needs a hint.</summary>
+    private const int SnapshotTextLimit = 512;
+
+    public ElementInfo Describe(AutomationElement e) => Describe(e, 4096);
+
+    private static ElementInfo Describe(AutomationElement e, int textLimit)
     {
         var r = e.BoundingRectangle;
         var info = new ElementInfo
@@ -76,7 +141,7 @@ public sealed class UiEngine : IDisposable
             ToggleState = -1,
         };
         if (e.Patterns.Value.TryGetPattern(out var value)) info.Value = value.Value.ValueOrDefault ?? "";
-        if (e.Patterns.Text.TryGetPattern(out var text)) info.Text = text.DocumentRange.GetText(4096);
+        if (e.Patterns.Text.TryGetPattern(out var text)) info.Text = text.DocumentRange.GetText(textLimit);
         if (e.Patterns.Toggle.TryGetPattern(out var toggle)) info.ToggleState = (int)toggle.ToggleState.ValueOrDefault;
         // UIA reports a minimized window as on screen (parked at -32000,-32000). Nobody can see it, so call it offscreen.
         if (e.Patterns.Window.TryGetPattern(out var window)

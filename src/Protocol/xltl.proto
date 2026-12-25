@@ -16,6 +16,7 @@ service Agent {
   rpc ReadFile (ReadFileRequest) returns (ReadFileReply);
   rpc WriteFile (WriteFileRequest) returns (WriteFileReply);
   rpc DebuggerStatus (DebuggerStatusRequest) returns (DebuggerStatusReply);
+  rpc Snapshot (SnapshotRequest) returns (SnapshotReply);
 }
 
 message HelloRequest { string host_version = 1; }
@@ -58,6 +59,7 @@ enum SelectorKind {
   SELECTOR_KIND_CLASS_NAME = 4;
   SELECTOR_KIND_ROLE = 5;       // value = control type, name = optional accessible name
   SELECTOR_KIND_TOP_WINDOW = 6; // top-level window of the scoped process; name and value (AutomationId) optional
+  SELECTOR_KIND_CHILD = 7;      // direct children, in UIA tree order; pick one with nth (snapshot paths)
 }
 
 message SelectorStep {
@@ -91,6 +93,25 @@ message ElementInfo {
 
 message QueryRequest { Selector selector = 1; int32 max_results = 2; }
 message QueryReply { repeated ElementInfo elements = 1; }
+
+// The UIA subtree under each element the selector matches, for snapshots.
+message SnapshotRequest {
+  Selector selector = 1;
+  int32 max_depth = 2;          // levels below each root; 0 = default
+  int32 max_nodes = 3;          // total nodes across roots; 0 = default
+  bool include_offscreen = 4;   // false skips offscreen elements and their subtrees (roots are always kept)
+  int32 max_roots = 5;          // 0 = default
+}
+message SnapshotNode {
+  ElementInfo element = 1;
+  int32 index = 2;              // position among the parent's children (SELECTOR_KIND_CHILD nth); root: position among matches
+  repeated SnapshotNode children = 3;
+  bool children_truncated = 4;  // has children that were not walked (depth or node limit)
+}
+message SnapshotReply {
+  repeated SnapshotNode roots = 1;
+  bool truncated = 2;           // the node limit was hit
+}
 
 enum ActionKind {
   ACTION_KIND_UNSPECIFIED = 0;

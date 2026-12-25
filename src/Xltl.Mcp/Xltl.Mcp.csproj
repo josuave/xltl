@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- One framework (the LTS) plus RollForward: each framework would carry its own copy of the 60 MB agent. -->
+    <TargetFramework>$([System.String]::Copy('$(XltlLibraryTfms)').Split(';')[0])</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Xltl.Mcp</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <!-- Listed as an MCP server on nuget.org, and runnable with `dnx Xltl.Mcp`. -->
+    <PackageType>DotnetTool;McpServer</PackageType>
+    <ToolCommandName>xltl-mcp</ToolCommandName>
+    <PackageId>Xltl.Mcp</PackageId>
+    <PackageTags>$(PackageTags);mcp;model-context-protocol;ai;agents</PackageTags>
+    <Description>MCP server that lets AI agents drive Windows apps inside a throwaway Windows Sandbox, and turn what they did into xltl tests.</Description>
+    <!-- Runs on whichever supported .NET is installed, newest first. -->
+    <RollForward>Major</RollForward>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The server has no public API; the analyzer still wants the files. -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Xltl\Xltl.csproj" />
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Xltl.Mcp.Tests" />
+  </ItemGroup>
+
+  <!-- .mcp/server.json tells nuget.org and MCP clients how to run the server. Stamp it with the package version. -->
+  <ItemGroup>
+    <None Remove=".mcp\server.json" />
+    <!-- Its own package readme instead of the shared one. -->
+    <None Remove="$(MSBuildThisFileDirectory)..\..\docs\nuget-readme.md" />
+    <None Include="..\..\docs\mcp-nuget-readme.md" Pack="true" PackagePath="README.md" Visible="false" />
+  </ItemGroup>
+  <Target Name="XltlMcpServerJson" BeforeTargets="GenerateNuspec">
+    <PropertyGroup>
+      <_XltlServerJson>$(IntermediateOutputPath)server.json</_XltlServerJson>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_XltlServerJson)" Lines="$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory).mcp\server.json').Replace('__VERSION__', '$(PackageVersion)'))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <_PackageFiles Include="$(_XltlServerJson)" PackagePath=".mcp\server.json" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Running from the repo on Windows: put the agent next to the server, where SandboxOptions.AgentPath looks by default. -->
+  <Import Project="..\..\build\XltlAgent.targets" />
+
+  <!--
+    The tool package carries the published agent (self-contained win-x64) next to the server in tools/<tfm>/any/xltl-agent/.
+    Publish it once into the same folder the Xltl package uses, then add it to every framework's publish output.
+  -->
+  <PropertyGroup>
+    <XltlAgentPackDir>$(MSBuildThisFileDirectory)..\..\artifacts\xltl-agent-pack\$(Configuration)\</XltlAgentPackDir>
+  </PropertyGroup>
+  <Target Name="XltlMcpPublishAgent" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(PackAsTool)' == 'true'">
+    <MSBuild Projects="..\Xltl.Agent\Xltl.Agent.csproj" Targets="Restore"
+             Properties="Configuration=$(Configuration);XltlAgentRestore=true" RemoveProperties="TargetFramework;RuntimeIdentifier" />
+    <MSBuild Projects="..\Xltl.Agent\Xltl.Agent.csproj" Targets="Publish"
+             Properties="Configuration=$(Configuration);PublishDir=$(XltlAgentPackDir)" RemoveProperties="TargetFramework;RuntimeIdentifier" />
+    <ItemGroup>
+      <_XltlMcpAgentFile Include="$(XltlAgentPackDir)**\*" Exclude="$(XltlAgentPackDir)**\*.pdb;$(XltlAgentPackDir)**\*.xml;$(XltlAgentPackDir)**\web.config;$(XltlAgentPackDir)**\*.staticwebassets.*;$(XltlAgentPackDir)**\aspnetcorev2_inprocess.dll" />
+      <ResolvedFileToPublish Include="@(_XltlMcpAgentFile)" RelativePath="xltl-agent\%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+    <Error Condition="'@(_XltlMcpAgentFile)' == ''" Text="Xltl.Agent publish produced no files in $(XltlAgentPackDir)." />
+  </Target>
+</Project>

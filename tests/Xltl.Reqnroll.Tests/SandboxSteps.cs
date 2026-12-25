@@ -72,6 +72,7 @@ internal sealed class FakeAgent : IAgentConnection
     public Task<byte[]> ReadFileAsync(string path, CancellationToken ct = default) => Task.FromResult(Array.Empty<byte>());
     public Task WriteFileAsync(string path, byte[] content, CancellationToken ct = default) => Task.CompletedTask;
     public Task<DebuggerStatusReply> DebuggerStatusAsync(int processId, CancellationToken ct = default) => Task.FromResult(new DebuggerStatusReply());
+    public Task<SnapshotReply> SnapshotAsync(SnapshotRequest request, CancellationToken ct = default) => Task.FromResult(new SnapshotReply());
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }
 
