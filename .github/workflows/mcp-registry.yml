@@ -1,0 +1,53 @@
+name: MCP registry
+
+# Lists a released Xltl.Mcp version in the official MCP registry (registry.modelcontextprotocol.io).
+# Run by hand after the version is live on nuget.org. It publishes the server.json from inside that package,
+# so the listing always matches what was released. Listed versions can't be changed, only superseded.
+#
+# Signs in with GitHub OIDC (no stored token), which allows names under io.github.<repo owner>/.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released Xltl.Mcp version, e.g. 0.1.0-alpha.5
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    env:
+      VERSION: ${{ inputs.version }}
+      MCP_PUBLISHER_VERSION: v1.8.28
+    steps:
+      - name: Get server.json from the released package
+        run: |
+          curl --fail --location --silent --show-error --output pkg.nupkg \
+            "https://api.nuget.org/v3-flatcontainer/xltl.mcp/$VERSION/xltl.mcp.$VERSION.nupkg"
+          unzip -p pkg.nupkg .mcp/server.json > server.json
+          cat server.json
+
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify mcp-publisher
+        run: |
+          archive=mcp-publisher_linux_amd64.tar.gz
+          repo=https://github.com/modelcontextprotocol/registry
+          for f in "$archive" "$archive.sigstore.json"; do
+            curl --fail --location --silent --show-error --output "$f" "$repo/releases/download/$MCP_PUBLISHER_VERSION/$f"
+          done
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "$repo/.github/workflows/release.yml@refs/tags/$MCP_PUBLISHER_VERSION" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+
+      - name: Publish
+        run: |
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish server.json

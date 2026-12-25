@@ -79,7 +79,7 @@ wsb --version                                                                   
 | `Xltl.TUnit` | TUnit tests. |
 | `Xltl.Reqnroll` | Gherkin `.feature` files with Reqnroll. |
 | `Xltl` | The core API. `SandboxSession` and `SandboxTestScope` give any other test framework the same lifecycle. |
-| `Xltl.Mcp` | Not a test package: the [MCP server](docs/mcp.md) for AI agents (`dnx Xltl.Mcp`). |
+| `Xltl.Mcp` | Not a test package: the [MCP server](docs/mcp.md) for AI agents (`dnx Xltl.Mcp --prerelease`). |
 
 ```
 dotnet add package Xltl.Xunit --prerelease

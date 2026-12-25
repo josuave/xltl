@@ -8,7 +8,7 @@ Playwright-style UI testing for Windows apps, run inside a disposable **Windows 
 | `Xltl.TUnit` | TUnit fixtures, same shape as `Xltl.Xunit`. |
 | `Xltl.Reqnroll` | Reqnroll hooks for Gherkin scenarios (same lifecycle, trace group per step). Reference this one instead for `.feature` files. |
 | `Xltl` | Host API (`WindowsSandbox`, `Locator`, `Expect`). Carries the in-sandbox agent and copies it to `bin/.../xltl-agent/` on build. |
-| `Xltl.Mcp` | MCP server for AI agents: drive apps in the sandbox from UI snapshots, then generate a test. Run with `dnx Xltl.Mcp`. |
+| `Xltl.Mcp` | MCP server for AI agents: drive apps in the sandbox from UI snapshots, then generate a test. Run with `dnx Xltl.Mcp --prerelease`. |
 
 ```csharp
 [assembly: AssemblyFixture(typeof(SandboxFixture))]
