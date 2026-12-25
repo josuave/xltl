@@ -178,6 +178,7 @@ Then `app_launch` with `C:\Users\WDAGUtilityAccount\Desktop\net10.0-windows\MyAp
 ## Good to know
 
 - The server starts a sandbox only when a tool needs one, and stops it when the client disconnects.
+- The first call that boots the sandbox takes 30 to 60 seconds. The server sends progress updates meanwhile, but if your client still times out, raise its tool timeout (Claude Code: `MCP_TOOL_TIMEOUT=120000`).
 - Windows allows one sandbox per machine. If another one is running, for example from a test run, `app_launch` fails with a message that says so. The server never stops a sandbox it didn't start.
 - The sandbox image has no Store apps, so Notepad and Calculator aren't there. Inbox Win32 tools like `charmap.exe`, `regedit.exe` and `cmd.exe` are.
 - `sandbox_run` and `sandbox_file_write` let the agent run anything, but only inside the sandbox. Mapped folders are read-only unless you add `:rw`.
