@@ -10,6 +10,7 @@
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Google.Protobuf" />
     <PackageReference Include="Grpc.AspNetCore" />
     <Protobuf Include="..\Protocol\xltl.proto" Link="Protocol\xltl.proto" GrpcServices="Server" />
     <PackageReference Include="FlaUI.UIA3" />
