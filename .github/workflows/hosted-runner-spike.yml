@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, windows-2022, windows-11-arm]
+        os: [windows-11-arm]
         machine: [1, 2, 3, 4]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -40,6 +40,13 @@ jobs:
           "screen=$([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"
           "elevated=$(([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators'))"
           Get-Process explorer, LogonUI -ErrorAction SilentlyContinue | Format-Table Name, Id, SessionId
+      - name: Close the first sign-in privacy screen (Windows 11 image)
+        shell: pwsh
+        run: |
+          reg.exe add HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE /v DisablePrivacyExperience /t REG_DWORD /d 1 /f
+          Get-Process | Where-Object { $_.Name -match 'OOBE|CloudExperience|WWAHost' } | ForEach-Object { "stopping $($_.Name)"; Stop-Process -Id $_.Id -Force }
+          Start-Sleep 3
+          Get-Process | Where-Object SessionId -ne 0 | Select-Object -ExpandProperty Name -Unique | Join-String -Separator ', '
       - run: dotnet build tests/Xltl.E2E -c Release
       - run: dotnet build examples/notes/NotesApp.Tests -c Release
       - name: 5 runs of each suite (20 across the 4 machines)
