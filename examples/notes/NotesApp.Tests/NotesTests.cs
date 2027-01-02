@@ -2,8 +2,6 @@ namespace NotesApp.Tests;
 
 public class NotesTests(NotesFixture fixture) : SandboxTest(fixture)
 {
-    private const string NotePath = @"C:\Users\WDAGUtilityAccount\AppData\Local\NotesApp\note.txt";
-
     private async Task<Locator> LaunchAsync()
     {
         // Returns once the app's window is up (SandboxOptions.LaunchTimeout, 30 s by default).
@@ -31,7 +29,8 @@ public class NotesTests(NotesFixture fixture) : SandboxTest(fixture)
         await window.GetByAutomationId("SaveButton").ClickAsync();
 
         await Expect(window.GetByAutomationId("StatusText")).ToHaveTextAsync("Saved");
-        Assert.Equal("hello from xltl", await Sandbox.Files.ReadAllTextAsync(NotePath));
+        var localAppData = (await Sandbox.RunAsync("cmd.exe", "/c echo %LOCALAPPDATA%")).StandardOutput.Trim();
+        Assert.Equal("hello from xltl", await Sandbox.Files.ReadAllTextAsync($@"{localAppData}\NotesApp\note.txt"));
     }
 
     [Fact]

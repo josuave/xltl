@@ -77,7 +77,7 @@ public sealed class WindowsSandbox : IAsyncDisposable
     /// </exception>
     [SupportedOSPlatform("windows")]
     public static Task<WindowsSandbox> StartAsync(SandboxOptions? options = null, CancellationToken cancellationToken = default) =>
-        StartAsync(options ?? new SandboxOptions(), new WsbCli(), (addr, token) => new GrpcAgentConnection(addr, token), cancellationToken);
+        StartAsync(options ?? new SandboxOptions(), LocalBackend.Requested ? LocalBackend.Create() : new WsbCli(), (addr, token) => new GrpcAgentConnection(addr, token), cancellationToken);
 
     internal static async Task<WindowsSandbox> StartAsync(SandboxOptions options, ISandboxBackend backend,
         Func<Uri, string, IAgentConnection> connect, CancellationToken ct)

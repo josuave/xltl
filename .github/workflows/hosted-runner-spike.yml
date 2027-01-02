@@ -1,0 +1,70 @@
+name: Hosted runner spike
+
+# Spike: run the sandbox tests straight on the hosted runner (a fresh VM per job) instead of in Windows Sandbox.
+on:
+  push:
+    branches: ['claude/project-thread-5dgr8j']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosted-runner-spike-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-2022, windows-11-arm]
+        machine: [1, 2, 3, 4]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      XLTL_E2E: 1
+      XLTL_BACKEND: local
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+          global-json-file: global.json
+      - name: Describe the desktop
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          "user=$(whoami) session=$((Get-Process -Id $PID).SessionId) interactive=$([Environment]::UserInteractive)"
+          "screen=$([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)"
+          "elevated=$(([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators'))"
+          Get-Process explorer, LogonUI -ErrorAction SilentlyContinue | Format-Table Name, Id, SessionId
+      - run: dotnet build tests/Xltl.E2E -c Release
+      - run: dotnet build examples/notes/NotesApp.Tests -c Release
+      - name: E2E tests, once
+        run: dotnet test --project tests/Xltl.E2E -c Release --no-build
+      - name: Notes sample, 5 runs (20 across the 4 machines)
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $failed = 0
+          foreach ($i in 1..5) {
+            $t = [Diagnostics.Stopwatch]::StartNew()
+            $out = dotnet test --project examples/notes/NotesApp.Tests -c Release --no-build 2>&1 | Out-String
+            $code = $LASTEXITCODE
+            "run ${i}: exit $code in $([int]$t.Elapsed.TotalSeconds) s"
+            if ($i -eq 1 -or $code -ne 0) { $out }
+            if ($code -ne 0) { $failed++ }
+          }
+          "$failed of 5 runs failed"
+          exit [Math]::Min($failed, 1)
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: artifacts-${{ matrix.os }}-${{ matrix.machine }}
+          path: |
+            **/artifacts/**/*.log
+            **/artifacts/**/*.zip
+            **/artifacts/**/*.png
+          if-no-files-found: ignore
