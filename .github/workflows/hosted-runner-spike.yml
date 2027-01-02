@@ -42,23 +42,32 @@ jobs:
           Get-Process explorer, LogonUI -ErrorAction SilentlyContinue | Format-Table Name, Id, SessionId
       - run: dotnet build tests/Xltl.E2E -c Release
       - run: dotnet build examples/notes/NotesApp.Tests -c Release
-      - name: E2E tests, once
-        run: dotnet test --project tests/Xltl.E2E -c Release --no-build
-      - name: Notes sample, 5 runs (20 across the 4 machines)
-        if: ${{ !cancelled() }}
+      - name: 5 runs of each suite (20 across the 4 machines)
         shell: pwsh
         run: |
           $failed = 0
           foreach ($i in 1..5) {
-            $t = [Diagnostics.Stopwatch]::StartNew()
-            $out = dotnet test --project examples/notes/NotesApp.Tests -c Release --no-build 2>&1 | Out-String
-            $code = $LASTEXITCODE
-            "run ${i}: exit $code in $([int]$t.Elapsed.TotalSeconds) s"
-            if ($i -eq 1 -or $code -ne 0) { $out }
-            if ($code -ne 0) { $failed++ }
+            foreach ($p in 'tests/Xltl.E2E', 'examples/notes/NotesApp.Tests') {
+              $t = [Diagnostics.Stopwatch]::StartNew()
+              $out = dotnet test --project $p -c Release --no-build 2>&1 | Out-String
+              $code = $LASTEXITCODE
+              "run ${i} ${p}: exit $code in $([int]$t.Elapsed.TotalSeconds) s"
+              if ($i -eq 1 -or $code -ne 0) { $out }
+              if ($code -ne 0) { $failed++ }
+            }
           }
-          "$failed of 5 runs failed"
+          "$failed of 10 runs failed"
           exit [Math]::Min($failed, 1)
+      - name: Screenshot in the log
+        if: ${{ !cancelled() && matrix.machine == 1 }}
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $png = Get-ChildItem . -Recurse -Filter real-mouse.png | Select-Object -First 1
+          $ms = [IO.MemoryStream]::new()
+          [Drawing.Bitmap]::new($png.FullName).Save($ms, [Drawing.Imaging.ImageFormat]::Jpeg)
+          $b64 = [Convert]::ToBase64String($ms.ToArray())
+          for ($i = 0; $i -lt $b64.Length; $i += 4000) { 'IMG:' + $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i)) }
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:

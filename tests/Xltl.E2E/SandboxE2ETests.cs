@@ -42,12 +42,12 @@ public class SandboxE2ETests(E2EFixture fixture) : SandboxTest(fixture)
     [Fact]
     public async Task Agent_console_is_hidden_only_with_tray()
     {
-        // bootstrap.cmd's `start "xltl-agent"` titles the agent's conhost window; with --tray the agent hides it at startup.
+        // bootstrap.cmd's `start "xltl-agent"` titles the agent's console window (conhost or Windows Terminal); with --tray the agent hides it at startup.
         const string script = """
             Add-Type -Namespace W -Name U -MemberDefinition '
               [DllImport("user32.dll")] public static extern System.IntPtr FindWindow(string c, string t);
               [DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr h);'
-            $h = [W.U]::FindWindow('ConsoleWindowClass', 'xltl-agent')
+            $h = [W.U]::FindWindow([NullString]::Value, 'xltl-agent')
             "found=$($h -ne 0) visible=$([W.U]::IsWindowVisible($h))"
             """;
         var encoded = Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script));
@@ -90,5 +90,26 @@ public class SandboxE2ETests(E2EFixture fixture) : SandboxTest(fixture)
 
         var window = await app.MainWindow.SnapshotAsync(new SnapshotOptions { MaxDepth = 1 });
         Assert.All(window.Roots[0].Children, c => Assert.Empty(c.Children));
+    }
+
+    [Fact]
+    public async Task Real_mouse_click_reaches_the_button_and_shows_in_screenshots()
+    {
+        var app = await Sandbox.LaunchAsync("charmap.exe");
+        var win = app.MainWindow;
+        var chars = win.GetByRole(ControlType.Edit, "Characters to copy", exact: false);
+        var before = await Sandbox.ScreenshotAsync();
+        try
+        {
+            // Real input only: no UIA Invoke fallback.
+            await win.GetByRole(ControlType.Button, "Select").ClickAsync(new ActionOptions { Input = InputMode.Real });
+            await Expect(win.GetByRole(ControlType.Button, "Copy")).ToBeEnabledAsync();
+            Assert.NotEmpty((await chars.ValueAsync()).TrimEnd());
+            Assert.NotEqual(before, await Sandbox.ScreenshotAsync());
+        }
+        finally
+        {
+            await File.WriteAllBytesAsync(Path.Combine(Sandbox.ArtifactsDirectory, "real-mouse.png"), await Sandbox.ScreenshotAsync());
+        }
     }
 }
